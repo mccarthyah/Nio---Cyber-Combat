@@ -1,5 +1,7 @@
 # Controls & stage guide
 
+## Keyboard and mouse
+
 | Action | Key |
 |---|---|
 | Move | A / D (platformer) · WASD / arrows (twin-stick, space) |
@@ -7,14 +9,36 @@
 | Punch / Sword slash / Fire | J or Left mouse button |
 | Kick / Heavy slash | K |
 | Dash / Boost | L or Shift |
-| Pause | P or Esc |
+| Aim | Mouse (twin-stick and space stages) |
+| Pause | P or Esc, or the HUD **II** button |
+
+## Touch controls
+
+Touch controls are available in every stage. On the Web build they are shown
+by default; use the HUD **TOUCH** button to hide or show them. On native
+touch devices they appear automatically, and the first screen touch also
+enables them. Landscape orientation is recommended for the two-stick stages.
+
+| Touch control | Action |
+|---|---|
+| Left **MOVE** stick | Move (platformer), drive/thrust (stages 3–5) |
+| **JUMP** button | Jump (stages 1–2) |
+| **PUNCH** / **SLASH** button | Light attack; hold for repeated attacks |
+| **KICK** / **HEAVY** button | Heavy attack |
+| **DASH** button | Dash (stage 2, mech, tank) |
+| Right **AIM + FIRE** stick | Aim and fire continuously (stages 3–5) |
+| **BOOST** button | Boost thrust (stage 5) |
+| HUD **II** button | Pause; overlay buttons work with touch |
+
+The two sticks support simultaneous multi-touch. Release a stick to stop its
+action. Quick taps are queued so they are not lost between physics frames.
 
 ## Progression
-1. **Stage 1 — Fists platformer.** Punch (J) and kick (K) the drones, reach the green gate.
-2. **Stage 2 — Sword platformer.** Slash (J), heavy slash (K), dash (L). Tougher guards.
-3. **Stage 3 — Mech twin-stick.** WASD + mouse aim. Destroy all hostile mechs.
+1. **Stage 1 — Fists platformer.** Punch and kick the drones, reach the green gate.
+2. **Stage 2 — Sword platformer.** Slash, heavy slash, and dash through tougher guards.
+3. **Stage 3 — Mech twin-stick.** Move and aim with the sticks. Destroy all hostile mechs.
 4. **Stage 4 — Tank twin-stick.** Slow, heavy shells, high HP. Break the armour column.
-5. **Stage 5 — Space battle.** Thrust + twin blasters. Clear ships and asteroids.
+5. **Stage 5 — Space battle.** Thrust, aim, boost, and twin blasters. Clear ships and asteroids.
 
 Clearing a stage unlocks the next one and saves progress
 (`user://nio_cyber_combat_save.cfg`). The main menu shows best scores.

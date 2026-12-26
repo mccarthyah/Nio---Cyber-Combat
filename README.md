@@ -27,7 +27,8 @@ See [docs/CONTROLS.md](docs/CONTROLS.md) and [docs/EXPORT_WEB.md](docs/EXPORT_WE
   (scenes are minimal roots; levels are built in code for reliability)
 - `scripts/` — `GameState` (autoload save/progression), `StageBase`,
   `PlayerPlatformer` (fists/sword), `PlayerTwinStick` (mech/tank),
-  `PlayerShip`, `Enemy`, `Bullet`, `HUD`, `Main`
+  `PlayerShip`, `TouchControls` (multi-touch sticks/buttons), `Enemy`,
+  `Bullet`, `HUD`, `Main`
 - `docs/`, `tools/export_web.sh`
 
 ## Google Drive

@@ -5,6 +5,8 @@ extends CanvasLayer
 signal restart_requested
 signal menu_requested
 signal resume_requested
+signal pause_requested
+signal touch_toggle_requested
 
 var _hp_label: Label
 var _score_label: Label
@@ -31,6 +33,18 @@ func _ready() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
+	var touch_btn := Button.new()
+	touch_btn.text = "TOUCH"
+	touch_btn.tooltip_text = "Show or hide on-screen touch controls"
+	touch_btn.custom_minimum_size = Vector2(76, 36)
+	touch_btn.pressed.connect(func() -> void: touch_toggle_requested.emit())
+	top.add_child(touch_btn)
+	var pause_btn := Button.new()
+	pause_btn.text = "II"
+	pause_btn.tooltip_text = "Pause"
+	pause_btn.custom_minimum_size = Vector2(44, 36)
+	pause_btn.pressed.connect(func() -> void: pause_requested.emit())
+	top.add_child(pause_btn)
 	_hp_label = _make_label("HP 6/6", 20, Color.WHITE)
 	top.add_child(_hp_label)
 	_score_label = _make_label("SCORE 0", 20, Color(1.0, 0.85, 0.3))
@@ -115,10 +129,13 @@ func hide_overlay() -> void:
 func is_paused() -> bool:
 	return _paused
 
+func toggle_pause() -> void:
+	if _paused:
+		hide_overlay()
+		resume_requested.emit()
+	else:
+		show_overlay("PAUSED", "P / Esc or the pause button to resume. Restart or return to the menu below.", true)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause_game"):
-		if _paused:
-			hide_overlay()
-			resume_requested.emit()
-		else:
-			show_overlay("PAUSED", "P / Esc to resume. Restart or return to the menu below.", true)
+		toggle_pause()

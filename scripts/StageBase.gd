@@ -5,6 +5,7 @@ extends Node2D
 
 const HUD_SCENE := preload("res://scenes/HUD.tscn")
 const ENEMY_SCENE := preload("res://scenes/Enemy.tscn")
+const TOUCH_CONTROLS_SCRIPT := preload("res://scripts/TouchControls.gd")
 
 var stage_index: int = 1
 var stage_title: String = "STAGE"
@@ -14,6 +15,7 @@ var enemies_remaining: int = 0
 var _finished: bool = false
 var _hud
 var _player
+var _touch_controls
 
 func setup(p_index: int, p_title: String, p_objective: String) -> void:
 	stage_index = p_index
@@ -28,6 +30,8 @@ func _ready() -> void:
 	_hud.restart_requested.connect(_on_restart)
 	_hud.menu_requested.connect(_on_menu)
 	_hud.resume_requested.connect(_on_resume)
+	_hud.pause_requested.connect(_on_pause_requested)
+	_hud.touch_toggle_requested.connect(_on_touch_toggle_requested)
 	_hud.show_message(objective_text, 4.0)
 
 func register_player(p) -> void:
@@ -37,6 +41,15 @@ func register_player(p) -> void:
 		p.hp_changed.emit(p.hp, p.max_hp)
 	if p.has_signal("died"):
 		p.died.connect(_on_player_died)
+	# A separate high CanvasLayer keeps touch controls above the game and HUD.
+	# The Control itself ignores mouse filtering, so HUD buttons remain usable.
+	var touch_layer := CanvasLayer.new()
+	touch_layer.layer = 20
+	add_child(touch_layer)
+	_touch_controls = TOUCH_CONTROLS_SCRIPT.new()
+	_touch_controls.stage_index = stage_index
+	_touch_controls.player = p
+	touch_layer.add_child(_touch_controls)
 
 func spawn_enemy(kind: String, pos: Vector2, hp: int = 3, spd: float = 90.0):
 	var e = ENEMY_SCENE.instantiate()
@@ -96,6 +109,13 @@ func _on_menu() -> void:
 
 func _on_resume() -> void:
 	_hud.hide_overlay()
+
+func _on_pause_requested() -> void:
+	_hud.toggle_pause()
+
+func _on_touch_toggle_requested() -> void:
+	if _touch_controls != null:
+		_touch_controls.toggle()
 
 func make_platform(pos: Vector2, size: Vector2, color: Color = Color(0.16, 0.22, 0.38)) -> StaticBody2D:
 	var body := StaticBody2D.new()

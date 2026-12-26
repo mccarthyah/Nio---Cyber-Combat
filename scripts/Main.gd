@@ -47,7 +47,7 @@ func _ready() -> void:
 	_list.add_theme_constant_override("separation", 8)
 	v.add_child(_list)
 	var help := Label.new()
-	help.text = "Controls: A/D or arrows move | Space jump | J punch/slash/fire | K kick/heavy | L dash | Mouse aim (twin-stick/space) | P pause"
+	help.text = "Keyboard: A/D or arrows move | Space jump | J punch/slash/fire | K kick/heavy | L dash | Mouse aim | P pause\nTouch: left stick moves; stages 3-5 use a right aim+fire stick. Action buttons appear in every stage."
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.add_theme_font_size_override("font_size", 14)

@@ -2,7 +2,7 @@ extends CharacterBody2D
 ## Stage 1 (fists: punch + kick) and Stage 2 (sword: slash + dash) share
 ## this controller. Set `weapon` to "fists" or "sword" from the stage scene.
 ## J = punch / sword slash, K = kick (fists) or heavy slash (sword),
-## L / Shift = dash (sword stage).
+## L / Shift = dash (sword stage). TouchControls feeds the touch_* fields.
 
 signal hp_changed(hp: int, max_hp: int)
 signal died
@@ -22,6 +22,17 @@ var _facing: float = 1.0
 var _visual: Polygon2D
 var _sword_visual: Polygon2D
 var _hitbox: Area2D
+
+# Touch input is kept separate from Input's keyboard state. Queued actions
+# preserve short taps; held punch/kick actions allow repeated attacks.
+var touch_move := Vector2.ZERO
+var touch_jump_queued: bool = false
+var touch_punch_held: bool = false
+var touch_punch_queued: bool = false
+var touch_kick_held: bool = false
+var touch_kick_queued: bool = false
+var touch_dash_queued: bool = false
+var touch_mouse_suppressed: bool = false
 
 func _ready() -> void:
 	add_to_group("player")
@@ -57,13 +68,49 @@ func _ready() -> void:
 		_sword_visual.position = Vector2(8, -6)
 		add_child(_sword_visual)
 
+func set_touch_move(value: Vector2) -> void:
+	touch_move = value.limit_length(1.0)
+
+func touch_action_pressed(action: String) -> void:
+	match action:
+		"jump":
+			touch_jump_queued = true
+		"punch":
+			touch_punch_held = true
+			touch_punch_queued = true
+		"kick":
+			touch_kick_held = true
+			touch_kick_queued = true
+		"dash":
+			touch_dash_queued = true
+
+func touch_action_released(action: String) -> void:
+	match action:
+		"punch":
+			touch_punch_held = false
+		"kick":
+			touch_kick_held = false
+
+func set_touch_mouse_suppressed(value: bool) -> void:
+	touch_mouse_suppressed = value
+
+func clear_touch_input() -> void:
+	touch_move = Vector2.ZERO
+	touch_jump_queued = false
+	touch_punch_held = false
+	touch_punch_queued = false
+	touch_kick_held = false
+	touch_kick_queued = false
+	touch_dash_queued = false
+	touch_mouse_suppressed = false
+
 func _physics_process(delta: float) -> void:
 	_invuln = maxf(0.0, _invuln - delta)
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	_dash_cd = maxf(0.0, _dash_cd - delta)
 	if _visual:
 		_visual.modulate = Color(1, 1, 1, 0.45) if _invuln > 0.0 else Color.WHITE
-	var input_x: float = Input.get_axis("move_left", "move_right")
+	var input_x: float = clampf(Input.get_axis("move_left", "move_right") + touch_move.x, -1.0, 1.0)
 	if _dash_time > 0.0:
 		_dash_time -= delta
 		velocity.x = _facing * 620.0
@@ -71,16 +118,24 @@ func _physics_process(delta: float) -> void:
 		velocity.x = input_x * run_speed
 		if input_x != 0.0:
 			_facing = signf(input_x)
+	var jump_pressed: bool = Input.is_action_just_pressed("jump") or touch_jump_queued
+	touch_jump_queued = false
 	if not is_on_floor():
 		velocity.y += gravity * delta
-	elif Input.is_action_just_pressed("jump"):
+	elif jump_pressed:
 		velocity.y = jump_velocity
-	if weapon == "sword" and Input.is_action_just_pressed("dash") and _dash_cd <= 0.0:
+	var dash_pressed: bool = Input.is_action_just_pressed("dash") or touch_dash_queued
+	touch_dash_queued = false
+	if weapon == "sword" and dash_pressed and _dash_cd <= 0.0:
 		_dash_time = 0.16
 		_dash_cd = 0.7
-	if Input.is_action_just_pressed("punch") and _attack_cd <= 0.0:
+	var punch_pressed: bool = Input.is_action_just_pressed("punch") or touch_punch_queued or touch_punch_held
+	var kick_pressed: bool = Input.is_action_just_pressed("kick") or touch_kick_queued or touch_kick_held
+	touch_punch_queued = false
+	touch_kick_queued = false
+	if punch_pressed and _attack_cd <= 0.0:
 		_attack(1, 0.22)
-	if Input.is_action_just_pressed("kick") and _attack_cd <= 0.0:
+	if kick_pressed and _attack_cd <= 0.0:
 		_attack(2 if weapon == "fists" else 3, 0.34)
 	_hitbox.position.x = 34.0 * _facing
 	if _visual:

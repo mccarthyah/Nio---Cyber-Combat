@@ -1,6 +1,7 @@
 extends CharacterBody2D
 ## Stage 3 (mech) and Stage 4 (tank) share this twin-stick controller.
 ## WASD / arrows move, mouse aims, LMB (or J) fires, L / Shift dashes.
+## TouchControls supplies an analog move stick and an aim+fire stick.
 ## Set `vehicle` to "mech" or "tank" from the stage scene.
 
 signal hp_changed(hp: int, max_hp: int)
@@ -21,6 +22,14 @@ var _invuln: float = 0.0
 var _body: Polygon2D
 var _turret: Polygon2D
 var _bullet_scene: PackedScene
+
+var touch_move := Vector2.ZERO
+var touch_aim := Vector2.RIGHT
+var touch_aim_active: bool = false
+var touch_fire: bool = false
+var touch_dash_queued: bool = false
+var touch_mouse_suppressed: bool = false
+var _touch_aim_dir := Vector2.RIGHT
 
 func _ready() -> void:
 	add_to_group("player")
@@ -54,28 +63,66 @@ func _ready() -> void:
 	_bullet_scene = load("res://scenes/Bullet.tscn") as PackedScene
 	hp_changed.emit(hp, max_hp)
 
+func set_touch_move(value: Vector2) -> void:
+	touch_move = value.limit_length(1.0)
+
+func set_touch_aim(direction: Vector2, active: bool, firing: bool) -> void:
+	touch_aim = direction
+	touch_aim_active = active
+	touch_fire = firing
+	if direction.length() > 0.01:
+		_touch_aim_dir = direction.normalized()
+
+func touch_action_pressed(action: String) -> void:
+	if action == "dash":
+		touch_dash_queued = true
+
+func touch_action_released(_action: String) -> void:
+	pass
+
+func set_touch_mouse_suppressed(value: bool) -> void:
+	touch_mouse_suppressed = value
+
+func clear_touch_input() -> void:
+	touch_move = Vector2.ZERO
+	touch_aim = Vector2.RIGHT
+	touch_aim_active = false
+	touch_fire = false
+	touch_dash_queued = false
+	touch_mouse_suppressed = false
+	_touch_aim_dir = Vector2.RIGHT
+
 func _physics_process(delta: float) -> void:
 	_fire_cd = maxf(0.0, _fire_cd - delta)
 	_dash_cd = maxf(0.0, _dash_cd - delta)
 	_invuln = maxf(0.0, _invuln - delta)
-	var move_vec := Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("move_up", "move_down"))
+	var move_vec := Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("move_up", "move_down")) + touch_move
+	move_vec = move_vec.limit_length(1.0)
 	if _dash_time > 0.0:
 		_dash_time -= delta
 		velocity = move_vec.normalized() * move_speed * 2.6 if move_vec != Vector2.ZERO else velocity
 	else:
 		velocity = move_vec * move_speed
-	if Input.is_action_just_pressed("dash") and _dash_cd <= 0.0 and move_vec != Vector2.ZERO:
+	var dash_pressed: bool = Input.is_action_just_pressed("dash") or touch_dash_queued
+	touch_dash_queued = false
+	if dash_pressed and _dash_cd <= 0.0 and move_vec != Vector2.ZERO:
 		_dash_time = 0.15
 		_dash_cd = 0.8
-	var aim: Vector2 = get_global_mouse_position() - global_position
-	if aim.length() > 4.0:
-		_turret.rotation = aim.angle()
-		if Input.is_action_pressed("shoot") and _fire_cd <= 0.0:
-			_fire_cd = fire_interval
-			_fire(aim.normalized())
+	if touch_aim_active:
+		_aim_and_fire(_touch_aim_dir, touch_fire)
+	elif not touch_mouse_suppressed:
+		var mouse_aim: Vector2 = get_global_mouse_position() - global_position
+		if mouse_aim.length() > 4.0:
+			_aim_and_fire(mouse_aim.normalized(), Input.is_action_pressed("shoot"))
 	move_and_slide()
 	if _body:
 		_body.modulate = Color(1, 1, 1, 0.5) if _invuln > 0.0 else Color.WHITE
+
+func _aim_and_fire(direction: Vector2, firing: bool) -> void:
+	_turret.rotation = direction.angle()
+	if firing and _fire_cd <= 0.0:
+		_fire_cd = fire_interval
+		_fire(direction)
 
 func _fire(dir: Vector2) -> void:
 	if _bullet_scene == null:
