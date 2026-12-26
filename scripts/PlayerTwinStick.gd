@@ -1,0 +1,96 @@
+extends CharacterBody2D
+## Stage 3 (mech) and Stage 4 (tank) share this twin-stick controller.
+## WASD / arrows move, mouse aims, LMB (or J) fires, L / Shift dashes.
+## Set `vehicle` to "mech" or "tank" from the stage scene.
+
+signal hp_changed(hp: int, max_hp: int)
+signal died
+
+@export var vehicle: String = "mech"
+@export var max_hp: int = 10
+@export var move_speed: float = 240.0
+@export var fire_interval: float = 0.16
+@export var bullet_speed: float = 560.0
+@export var bullet_damage: int = 1
+
+var hp: int = 10
+var _fire_cd: float = 0.0
+var _dash_cd: float = 0.0
+var _dash_time: float = 0.0
+var _invuln: float = 0.0
+var _body: Polygon2D
+var _turret: Polygon2D
+var _bullet_scene: PackedScene
+
+func _ready() -> void:
+	add_to_group("player")
+	hp = max_hp
+	if vehicle == "tank":
+		max_hp = 18
+		hp = max_hp
+		move_speed = 150.0
+		fire_interval = 0.55
+		bullet_speed = 480.0
+		bullet_damage = 3
+	collision_layer = 2
+	collision_mask = 1 | 4
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(44, 36) if vehicle == "mech" else Vector2(64, 48)
+	shape.shape = rect
+	add_child(shape)
+	_body = Polygon2D.new()
+	if vehicle == "mech":
+		_body.polygon = PackedVector2Array([Vector2(-20, 16), Vector2(20, 16), Vector2(16, -16), Vector2(-16, -16)])
+		_body.color = Color(0.2, 0.85, 0.55)
+	else:
+		_body.polygon = PackedVector2Array([Vector2(-32, 22), Vector2(32, 22), Vector2(32, -22), Vector2(-32, -22)])
+		_body.color = Color(0.35, 0.75, 0.35)
+	add_child(_body)
+	_turret = Polygon2D.new()
+	_turret.polygon = PackedVector2Array([Vector2(26, -5), Vector2(4, -7), Vector2(4, 7), Vector2(26, 5)])
+	_turret.color = Color(0.9, 0.95, 1.0) if vehicle == "mech" else Color(0.25, 0.25, 0.3)
+	add_child(_turret)
+	_bullet_scene = load("res://scenes/Bullet.tscn") as PackedScene
+	hp_changed.emit(hp, max_hp)
+
+func _physics_process(delta: float) -> void:
+	_fire_cd = maxf(0.0, _fire_cd - delta)
+	_dash_cd = maxf(0.0, _dash_cd - delta)
+	_invuln = maxf(0.0, _invuln - delta)
+	var move_vec := Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("move_up", "move_down"))
+	if _dash_time > 0.0:
+		_dash_time -= delta
+		velocity = move_vec.normalized() * move_speed * 2.6 if move_vec != Vector2.ZERO else velocity
+	else:
+		velocity = move_vec * move_speed
+	if Input.is_action_just_pressed("dash") and _dash_cd <= 0.0 and move_vec != Vector2.ZERO:
+		_dash_time = 0.15
+		_dash_cd = 0.8
+	var aim: Vector2 = get_global_mouse_position() - global_position
+	if aim.length() > 4.0:
+		_turret.rotation = aim.angle()
+		if Input.is_action_pressed("shoot") and _fire_cd <= 0.0:
+			_fire_cd = fire_interval
+			_fire(aim.normalized())
+	move_and_slide()
+	if _body:
+		_body.modulate = Color(1, 1, 1, 0.5) if _invuln > 0.0 else Color.WHITE
+
+func _fire(dir: Vector2) -> void:
+	if _bullet_scene == null:
+		return
+	var b = _bullet_scene.instantiate()
+	get_parent().add_child(b)
+	b.global_position = global_position + dir * 30.0
+	if b.has_method("launch"):
+		b.launch(dir, bullet_speed, bullet_damage, true)
+
+func take_damage(amount: int, _from_dir: Vector2 = Vector2.ZERO) -> void:
+	if _invuln > 0.0:
+		return
+	hp -= amount
+	_invuln = 0.35
+	hp_changed.emit(hp, max_hp)
+	if hp <= 0:
+		died.emit()

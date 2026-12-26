@@ -1,0 +1,119 @@
+extends CharacterBody2D
+## One enemy script for every stage. `kind` selects behaviour + look:
+## walker (platformer patrol), chaser (melee chase), shooter (keeps distance
+## and fires), tank (slow, tough), ship (space, drifts toward player),
+## asteroid (space, no AI, just drifts and spins).
+
+signal died(enemy, score_value: int)
+
+@export var kind: String = "walker"
+@export var max_hp: int = 3
+@export var speed: float = 90.0
+@export var score_value: int = 100
+@export var contact_damage: int = 1
+
+var hp: int = 3
+var _flash: float = 0.0
+var _shoot_cd: float = 0.0
+var _dir: float = 1.0
+var _home_x: float = 0.0
+var _visual: Polygon2D
+var _bullet_scene: PackedScene
+
+func _ready() -> void:
+	add_to_group("enemies")
+	hp = max_hp
+	collision_layer = 4
+	collision_mask = 1 | 2
+	_home_x = global_position.x
+	_bullet_scene = load("res://scenes/Bullet.tscn") as PackedScene
+	_build_visual()
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(36, 36) if kind != "tank" else Vector2(56, 44)
+	if kind == "asteroid":
+		rect.size = Vector2(44, 44)
+	shape.shape = rect
+	add_child(shape)
+
+func _build_visual() -> void:
+	_visual = Polygon2D.new()
+	match kind:
+		"walker", "chaser":
+			_visual.polygon = PackedVector2Array([Vector2(-14, 18), Vector2(14, 18), Vector2(10, -8), Vector2(0, -20), Vector2(-10, -8)])
+			_visual.color = Color(1.0, 0.25, 0.45)
+		"shooter":
+			_visual.polygon = PackedVector2Array([Vector2(-16, 14), Vector2(16, 14), Vector2(16, -14), Vector2(-16, -14)])
+			_visual.color = Color(1.0, 0.65, 0.2)
+		"tank":
+			_visual.polygon = PackedVector2Array([Vector2(-28, 20), Vector2(28, 20), Vector2(28, -20), Vector2(-28, -20)])
+			_visual.color = Color(0.65, 0.3, 1.0)
+		"ship":
+			_visual.polygon = PackedVector2Array([Vector2(20, 0), Vector2(-14, -14), Vector2(-8, 0), Vector2(-14, 14)])
+			_visual.color = Color(1.0, 0.4, 0.2)
+		"asteroid":
+			_visual.polygon = PackedVector2Array([Vector2(18, 4), Vector2(8, 20), Vector2(-14, 16), Vector2(-20, -6), Vector2(-4, -20), Vector2(14, -12)])
+			_visual.color = Color(0.55, 0.5, 0.45)
+		_:
+			_visual.polygon = PackedVector2Array([Vector2(-14, 14), Vector2(14, 14), Vector2(14, -14), Vector2(-14, -14)])
+			_visual.color = Color(1.0, 0.3, 0.3)
+	add_child(_visual)
+
+func _physics_process(delta: float) -> void:
+	_flash = maxf(0.0, _flash - delta)
+	if _visual:
+		_visual.modulate = Color(3, 3, 3) if _flash > 0.0 else Color.WHITE
+	var target = get_tree().get_first_node_in_group("player")
+	match kind:
+		"walker":
+			velocity.x = _dir * speed
+			velocity.y += 900.0 * delta
+			if absf(global_position.x - _home_x) > 140.0:
+				_dir = -_dir
+			if is_on_wall():
+				_dir = -_dir
+		"chaser":
+			if target:
+				var d: float = signf(target.global_position.x - global_position.x)
+				velocity.x = d * speed
+			velocity.y += 900.0 * delta
+		"shooter":
+			if target:
+				var dx: float = target.global_position.x - global_position.x
+				velocity.x = signf(dx) * speed if absf(dx) > 220.0 else 0.0
+				_shoot_cd -= delta
+				if _shoot_cd <= 0.0 and absf(dx) < 520.0:
+					_shoot_cd = 1.6
+					_fire(target.global_position)
+			velocity.y += 900.0 * delta
+		"tank":
+			if target:
+				var d2: float = signf(target.global_position.x - global_position.x)
+				velocity.x = d2 * speed
+			velocity.y += 900.0 * delta
+		"ship":
+			if target:
+				velocity = (target.global_position - global_position).normalized() * speed
+			rotation += delta * 0.6
+		"asteroid":
+			rotation += delta * 0.8
+	move_and_slide()
+	if target and global_position.distance_to(target.global_position) < 44.0:
+		if target.has_method("take_damage"):
+			target.take_damage(contact_damage, Vector2.RIGHT * signf(target.global_position.x - global_position.x))
+
+func _fire(at: Vector2) -> void:
+	if _bullet_scene == null:
+		return
+	var b = _bullet_scene.instantiate()
+	get_parent().add_child(b)
+	b.global_position = global_position
+	if b.has_method("launch"):
+		b.launch((at - global_position).normalized(), 300.0, 1, false)
+
+func take_damage(amount: int, _from_dir: Vector2 = Vector2.ZERO) -> void:
+	hp -= amount
+	_flash = 0.12
+	if hp <= 0:
+		died.emit(self, score_value)
+		queue_free()

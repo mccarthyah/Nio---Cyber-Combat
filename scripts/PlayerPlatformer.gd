@@ -1,0 +1,110 @@
+extends CharacterBody2D
+## Stage 1 (fists: punch + kick) and Stage 2 (sword: slash + dash) share
+## this controller. Set `weapon` to "fists" or "sword" from the stage scene.
+## J = punch / sword slash, K = kick (fists) or heavy slash (sword),
+## L / Shift = dash (sword stage).
+
+signal hp_changed(hp: int, max_hp: int)
+signal died
+
+@export var weapon: String = "fists"
+@export var max_hp: int = 6
+@export var run_speed: float = 280.0
+@export var jump_velocity: float = -520.0
+@export var gravity: float = 1400.0
+
+var hp: int = 6
+var _invuln: float = 0.0
+var _attack_cd: float = 0.0
+var _dash_cd: float = 0.0
+var _dash_time: float = 0.0
+var _facing: float = 1.0
+var _visual: Polygon2D
+var _sword_visual: Polygon2D
+var _hitbox: Area2D
+
+func _ready() -> void:
+	add_to_group("player")
+	hp = max_hp
+	collision_layer = 2
+	collision_mask = 1 | 4
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(28, 52)
+	shape.shape = rect
+	add_child(shape)
+	_visual = Polygon2D.new()
+	_visual.polygon = PackedVector2Array([
+		Vector2(-11, 26), Vector2(11, 26), Vector2(9, 6), Vector2(14, -10),
+		Vector2(6, -26), Vector2(-6, -26), Vector2(-14, -10), Vector2(-9, 6)])
+	_visual.color = Color(0.15, 0.9, 1.0)
+	add_child(_visual)
+	# Fist / sword hitbox in front of the soldier.
+	_hitbox = Area2D.new()
+	_hitbox.collision_layer = 0
+	_hitbox.collision_mask = 4
+	var hshape := CollisionShape2D.new()
+	var hrect := RectangleShape2D.new()
+	hrect.size = Vector2(52, 40)
+	hshape.shape = hrect
+	_hitbox.add_child(hshape)
+	_hitbox.position = Vector2(34, 0)
+	add_child(_hitbox)
+	if weapon == "sword":
+		_sword_visual = Polygon2D.new()
+		_sword_visual.polygon = PackedVector2Array([Vector2(10, -4), Vector2(46, -2), Vector2(48, 2), Vector2(10, 4)])
+		_sword_visual.color = Color(0.85, 0.95, 1.0)
+		_sword_visual.position = Vector2(8, -6)
+		add_child(_sword_visual)
+
+func _physics_process(delta: float) -> void:
+	_invuln = maxf(0.0, _invuln - delta)
+	_attack_cd = maxf(0.0, _attack_cd - delta)
+	_dash_cd = maxf(0.0, _dash_cd - delta)
+	if _visual:
+		_visual.modulate = Color(1, 1, 1, 0.45) if _invuln > 0.0 else Color.WHITE
+	var input_x: float = Input.get_axis("move_left", "move_right")
+	if _dash_time > 0.0:
+		_dash_time -= delta
+		velocity.x = _facing * 620.0
+	else:
+		velocity.x = input_x * run_speed
+		if input_x != 0.0:
+			_facing = signf(input_x)
+	if not is_on_floor():
+		velocity.y += gravity * delta
+	elif Input.is_action_just_pressed("jump"):
+		velocity.y = jump_velocity
+	if weapon == "sword" and Input.is_action_just_pressed("dash") and _dash_cd <= 0.0:
+		_dash_time = 0.16
+		_dash_cd = 0.7
+	if Input.is_action_just_pressed("punch") and _attack_cd <= 0.0:
+		_attack(1, 0.22)
+	if Input.is_action_just_pressed("kick") and _attack_cd <= 0.0:
+		_attack(2 if weapon == "fists" else 3, 0.34)
+	_hitbox.position.x = 34.0 * _facing
+	if _visual:
+		_visual.scale.x = _facing
+	move_and_slide()
+
+func _attack(damage: int, cooldown: float) -> void:
+	_attack_cd = cooldown
+	for area in _hitbox.get_overlapping_areas():
+		if area.has_method("take_damage"):
+			area.take_damage(damage, Vector2(_facing, 0))
+	for body in _hitbox.get_overlapping_bodies():
+		if body.has_method("take_damage"):
+			body.take_damage(damage, Vector2(_facing, 0))
+	# Small lunge so hits feel connected.
+	velocity.x += _facing * 60.0
+
+func take_damage(amount: int, from_dir: Vector2 = Vector2.ZERO) -> void:
+	if _invuln > 0.0:
+		return
+	hp -= amount
+	_invuln = 0.8
+	velocity.x += from_dir.x * 180.0
+	velocity.y = -180.0
+	hp_changed.emit(hp, max_hp)
+	if hp <= 0:
+		died.emit()

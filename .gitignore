@@ -1,0 +1,10 @@
+# Godot
+.godot/
+*.translation
+# Web export output (regenerate with tools/export_web.sh)
+build/
+# OS / editor
+.DS_Store
+Thumbs.db
+*.tmp
+*.log

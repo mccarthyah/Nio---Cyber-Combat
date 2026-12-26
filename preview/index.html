@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIO: Cyber Combat — Stage 1 Preview (Browser Prototype)</title>
+<style>
+body{margin:0;background:#05070f;color:#dfefff;font-family:system-ui,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+header{padding:14px;text-align:center}h1{margin:0;color:#33e6ff;letter-spacing:2px}
+.note{color:#9fb6d8;font-size:14px;max-width:900px}
+canvas{background:#070b1a;border:2px solid #123;box-shadow:0 0 30px #0af3;border-radius:8px;max-width:96vw}
+.bar{display:flex;gap:18px;font-weight:700;margin:8px}
+button{background:#0e2a44;color:#fff;border:1px solid #33e6ff;padding:8px 14px;border-radius:6px;cursor:pointer}
+</style></head><body>
+<header><h1>NIO: CYBER COMBAT</h1>
+<p class="note"><b>Browser prototype of Stage 1 (Fists Platformer)</b> — the full 5-stage game is the Godot 4.8 project in this repo + Google Drive folder <i>NIO Cyber Combat - Godot 4.8 Web</i>. This page lets you play Stage 1 instantly: <b>A/D</b> move · <b>Space</b> jump · <b>J</b> punch · <b>K</b> kick. Beat the drones and reach the green gate.</p></header>
+<div class="bar"><span id="hp">HP 6/6</span><span id="sc">SCORE 0</span><span id="msg"></span><button onclick="reset()">Restart (R)</button></div>
+<canvas id="c" width="1152" height="648" tabindex="0"></canvas>
+<script>
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const plats=[{x:-100,y:592,w:1400,h:56},{x:190,y:452,w:220,h:28},{x:450,y:352,w:220,h:28},{x:710,y:452,w:220,h:28},{x:920,y:312,w:200,h:28}];
+let p,e,score,over,win;
+function reset(){p={x:90,y:520,w:28,h:52,vx:0,vy:0,hp:6,face:1,cd:0,inv:0,on:false};score=0;over=false;win=false;
+e=[{x:420,y:540,hp:2,d:1},{x:700,y:540,hp:3,d:1},{x:880,y:540,hp:3,d:-1},{x:1020,y:252,hp:2,d:1}].map(o=>({...o,w:36,h:36,home:o.x}));upd();}
+function upd(){document.getElementById('hp').textContent=`HP ${p.hp}/6`;document.getElementById('sc').textContent=`SCORE ${score}`;}
+const keys={};addEventListener('keydown',k=>{keys[k.code]=true;if(k.code==='KeyR')reset();if(['Space','ArrowUp'].includes(k.code))k.preventDefault();});
+addEventListener('keyup',k=>keys[k.code]=false);
+function hit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+function attack(dmg){p.cd=.25;const hb={x:p.face>0?p.x+p.w:p.x-52,y:p.y+6,w:52,h:40};
+for(const n of e){if(n.hp>0&&hit(hb,n)){n.hp-=dmg;if(n.hp<=0){score+=100;upd();}}}}
+function step(){
+ if(!over&&!win){
+  const ax=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+  p.vx=ax*280;if(ax)p.face=ax;
+  p.vy+=1400/60;if((keys.Space||keys.ArrowUp)&&p.on){p.vy=-520;p.on=false;}
+  if(keys.KeyJ&&p.cd<=0)attack(1); if(keys.KeyK&&p.cd<=0)attack(2);
+  p.cd=Math.max(0,p.cd-1/60);p.inv=Math.max(0,p.inv-1/60);
+  p.x+=p.vx/60;p.y+=p.vy/60;p.on=false;
+  for(const s of plats){if(hit(p,s)){if(p.vy>0&&p.y+p.h-s.y<30){p.y=s.y-p.h;p.vy=0;p.on=true;}else if(p.vy<0){p.y=s.y+s.h;p.vy=0;}}}
+  for(const n of e){if(n.hp<=0)continue;n.x+=n.d*90/60;if(Math.abs(n.x-n.home)>140)n.d*=-1;
+   if(hit(p,n)&&p.inv<=0){p.hp--;p.inv=.8;upd();if(p.hp<=0){over=true;}}}
+  if(p.x>1030&&p.x<1090&&p.y>440){win=true;score+=500;upd();}
+ }
+ // draw
+ x.fillStyle='#070b1a';x.fillRect(0,0,1152,648);x.strokeStyle='rgba(30,120,180,.25)';
+ for(let i=1;i<12;i++){x.beginPath();x.moveTo(i*96,0);x.lineTo(i*96,648);x.stroke();}
+ for(const s of plats){x.fillStyle='#283a61';x.fillRect(s.x,s.y,s.w,s.h);x.fillStyle='#33e6ff';x.fillRect(s.x,s.y,s.w,4);}
+ x.fillStyle='rgba(40,255,140,.85)';x.fillRect(1032,444,56,148);
+ x.fillStyle=p.inv>0?'rgba(51,230,255,.4)':'#33e6ff';x.fillRect(p.x,p.y,p.w,p.h);
+ x.fillStyle='#fff';x.fillRect(p.x+(p.face>0?18:4),p.y+10,6,6);
+ for(const n of e){if(n.hp<=0)continue;x.fillStyle='#ff406e';x.fillRect(n.x,n.y,n.w,n.h);
+  x.fillStyle='#ffb020';for(let i=0;i<n.hp;i++)x.fillRect(n.x+i*8,n.y-10,6,4);}
+ x.fillStyle='#fff';x.font='28px monospace';x.textAlign='center';
+ if(win)x.fillText('STAGE CLEAR! Score '+score+' — Full game: Godot 4.8 project (Drive)',576,300);
+ if(over)x.fillText('MISSION FAILED — Press R to restart',576,300);
+ requestAnimationFrame(step);}
+cv.focus();reset();step();
+</script></body></html>
