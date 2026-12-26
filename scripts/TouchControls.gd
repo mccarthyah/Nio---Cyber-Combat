@@ -73,7 +73,9 @@ func _input(event) -> void:
 		if event.pressed:
 			# Do not auto-enable on the HUD's top bar: in particular, tapping
 			# TOUCH while hidden must toggle it on, not immediately toggle it off.
-			if not _enabled and event.position.y > 60.0:
+			if not _enabled:
+				if event.position.y <= 60.0:
+					return
 				_enabled = true
 				queue_redraw()
 			_handle_touch_press(event.index, event.position)
