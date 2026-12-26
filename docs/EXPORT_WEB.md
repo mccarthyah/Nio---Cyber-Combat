@@ -1,32 +1,49 @@
 # Web export (Godot 4.8)
 
+## Status: exported ✅
+The Web build was exported with **Godot 4.8-stable** (`4.8.stable.official`)
+using the Drive binary `Godot_v4.8-stable_linux.x86_64.zip` and the
+`web_nothreads_release` template. Output is in `build/web/`
+(`index.html`, `index.wasm`, `index.pck`, …) and the zipped build
+`NIO-Cyber-Combat-Godot48-WebBuild.zip` is in the Drive folder
+*NIO Cyber Combat - Godot 4.8 Web*.
+
+All 6 scenes (Main + Stage1–5) were also run headless for 90 frames each
+with zero script errors before exporting.
+
 ## What is set up
 - `export_presets.cfg` — preset **Web**, output `build/web/index.html`,
   `variant/thread_support=false` so the build runs on plain static hosting
-  (GitHub Pages, Netlify, Google Drive preview after unzip, any `http.server`)
-  **without** COOP/COEP cross-origin-isolation headers.
+  (GitHub Pages, Netlify, any `http.server`) **without**
+  COOP/COEP cross-origin-isolation headers.
 - `project.godot` — `config/features=PackedStringArray("4.8", "GL Compatibility")`,
   viewport 1152×648, stretch `canvas_items` / `expand`.
 
-## Export steps (local machine)
-1. Install **Godot 4.8-stable** (editor) from the `4.8-stable` GitHub release.
-2. Install export templates: Editor → Manage Export Templates →
-   *Install from file* → `Godot_v4.8-stable_export_templates.tpz`.
-3. Open this project, or run headless:
+## Re-export steps
+1. Install **Godot 4.8-stable** (editor) + export templates
+   (`Godot_v4.8-stable_export_templates.tpz`, Editor → Manage Export
+   Templates → *Install from file*).
+   - Note: the full templates file (1.35 GB) exceeds the 100 MB Drive
+     transfer limit, so it could not be staged directly. The web-only
+     template (`web_nothreads_release.zip`, ~9 MB) was reconstructed from
+     the engine files in `godot_4.8_web_export_nothreads_release.zip`
+     (Drive) and placed at
+     `~/.local/share/godot/export_templates/4.8.stable/`.
+     For future exports, install the full `.tpz` via the editor instead.
+2. Run headless:
    ```bash
    chmod +x tools/export_web.sh
    ./tools/export_web.sh
    ```
-4. Serve + play:
+3. Serve + play:
    ```bash
    python3 -m http.server 8000 --directory build/web
    # open http://localhost:8000
    ```
 
 ## Google Drive
-- Upload the **project ZIP** (source) and the **web build ZIP**
-  (`build/web/` zipped, containing `index.html` + `index.js`/`index.wasm`/etc.)
-  to the Drive folder *NIO Cyber Combat - Godot 4.8 Web*.
+- Folder *NIO Cyber Combat - Godot 4.8 Web* contains the project ZIP,
+  the Web build ZIP, and this doc.
 - Note: Drive's built-in preview cannot run a Godot web game directly —
   download the web ZIP, unzip, and serve the folder (or host it on
   GitHub Pages / Netlify / itch.io). The project ZIP opens in Godot 4.8.
