@@ -3,8 +3,8 @@ extends Control
 ## reset progress. UI is built in code so the scene file stays tiny.
 
 const STAGES: Array = [
-	{"name": "Stage 1 - Fists Platformer", "scene": "res://scenes/Stage1.tscn", "desc": "Punch (J) and kick (K). Learn to move, jump and brawl."},
-	{"name": "Stage 2 - Sword Platformer", "scene": "res://scenes/Stage2.tscn", "desc": "Sword slash (J), heavy slash (K), dash (L). Faster, tougher guards."},
+	{"name": "Stage 1 - Fists Platformer", "scene": "res://scenes/Stage1.tscn", "desc": "Punch (J) and kick (K). Move, jump or double jump, and brawl."},
+	{"name": "Stage 2 - Sword Platformer", "scene": "res://scenes/Stage2.tscn", "desc": "Sword slash (J), heavy slash (K), dash (L). Melee-only guards."},
 	{"name": "Stage 3 - Mech Twin-Stick", "scene": "res://scenes/Stage3.tscn", "desc": "WASD + mouse. Pilot the small mech, clear the arena."},
 	{"name": "Stage 4 - Tank Twin-Stick", "scene": "res://scenes/Stage4.tscn", "desc": "Heavy hull, heavy shells. Break the armour column."},
 	{"name": "Stage 5 - Space Battle", "scene": "res://scenes/Stage5.tscn", "desc": "Thrust, aim, twin blasters. Clear the fleet. Final mission."},
@@ -12,6 +12,7 @@ const STAGES: Array = [
 
 var _list: VBoxContainer
 var _status: Label
+var _double_jump_toggle: CheckButton
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -43,11 +44,17 @@ func _ready() -> void:
 	_status.add_theme_font_size_override("font_size", 15)
 	_status.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
 	v.add_child(_status)
+	_double_jump_toggle = CheckButton.new()
+	_double_jump_toggle.text = "Double jump (platform stages)"
+	_double_jump_toggle.button_pressed = GameState.double_jump_enabled
+	_double_jump_toggle.tooltip_text = "Press Space again in midair, or tap JUMP again on touch."
+	_double_jump_toggle.toggled.connect(_on_double_jump_toggled)
+	v.add_child(_double_jump_toggle)
 	_list = VBoxContainer.new()
 	_list.add_theme_constant_override("separation", 8)
 	v.add_child(_list)
 	var help := Label.new()
-	help.text = "Keyboard: A/D or arrows move | Space jump | J punch/slash/fire | K kick/heavy | L dash | Mouse aim | P pause\nTouch: left stick moves; stages 3-5 use a right aim+fire stick. Action buttons appear in every stage."
+	help.text = "Keyboard: A/D or arrows move | Space jump, press again for double jump | J punch/slash/fire | K kick/heavy | L dash | Mouse aim | P pause\nTouch: left stick moves; tap JUMP again for double jump. Stages 3-5 use a right aim+fire stick."
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.add_theme_font_size_override("font_size", 14)
@@ -61,6 +68,9 @@ func _ready() -> void:
 	v.add_child(reset)
 	GameState.progress_changed.connect(_refresh)
 	_refresh()
+
+func _on_double_jump_toggled(enabled: bool) -> void:
+	GameState.set_double_jump_enabled(enabled)
 
 func _refresh() -> void:
 	for c in _list.get_children():

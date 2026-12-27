@@ -227,7 +227,8 @@ func _button_specs() -> Array:
 	if stage_index <= 2:
 		var primary_label: String = "SLASH" if stage_index == 2 else "PUNCH"
 		var secondary_label: String = "HEAVY" if stage_index == 2 else "KICK"
-		specs.append(_make_button("jump", "jump", "JUMP", Vector2(view.x - 95.0, view.y - 100.0), 54.0))
+		var jump_label: String = "JUMP x2" if GameState.double_jump_enabled else "JUMP"
+		specs.append(_make_button("jump", "jump", jump_label, Vector2(view.x - 95.0, view.y - 100.0), 54.0))
 		specs.append(_make_button("punch", "punch", primary_label, Vector2(view.x - 215.0, view.y - 175.0), 46.0))
 		specs.append(_make_button("kick", "kick", secondary_label, Vector2(view.x - 215.0, view.y - 65.0), 46.0))
 		if stage_index == 2:

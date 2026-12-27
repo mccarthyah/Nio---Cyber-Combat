@@ -5,7 +5,7 @@ extends "res://scripts/StageBase.gd"
 const PLAYER_SCENE := preload("res://scenes/PlayerPlatformer.tscn")
 
 func _ready() -> void:
-	setup(1, "STAGE 1 - FISTS", "J = Punch   K = Kick   Space = Jump   A/D = Move. Beat the drones, reach the gate!")
+	setup(1, "STAGE 1 - FISTS", "J = Punch   K = Kick   Space = Jump / double jump   A/D = Move. Beat the drones, reach the gate!")
 	super._ready()
 	make_background(Color(0.03, 0.05, 0.12))
 	# Ground + floating platforms.

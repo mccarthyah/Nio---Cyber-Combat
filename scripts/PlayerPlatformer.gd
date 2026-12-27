@@ -2,7 +2,9 @@ extends CharacterBody2D
 ## Stage 1 (fists: punch + kick) and Stage 2 (sword: slash + dash) share
 ## this controller. Set `weapon` to "fists" or "sword" from the stage scene.
 ## J = punch / sword slash, K = kick (fists) or heavy slash (sword),
-## L / Shift = dash (sword stage). TouchControls feeds the touch_* fields.
+## L / Shift = dash (sword stage). Press jump again in midair for the
+## optional double jump (configured in the main menu). TouchControls feeds
+## the touch_* fields; tapping JUMP again uses the same second jump.
 
 signal hp_changed(hp: int, max_hp: int)
 signal died
@@ -10,7 +12,8 @@ signal died
 @export var weapon: String = "fists"
 @export var max_hp: int = 6
 @export var run_speed: float = 280.0
-@export var jump_velocity: float = -520.0
+@export var jump_velocity: float = -580.0
+@export var double_jump_velocity: float = -680.0
 @export var gravity: float = 1400.0
 
 var hp: int = 6
@@ -19,6 +22,8 @@ var _attack_cd: float = 0.0
 var _dash_cd: float = 0.0
 var _dash_time: float = 0.0
 var _facing: float = 1.0
+var _double_jump_available: bool = false
+var double_jump_enabled: bool = true
 var _visual: Polygon2D
 var _sword_visual: Polygon2D
 var _hitbox: Area2D
@@ -36,6 +41,8 @@ var touch_mouse_suppressed: bool = false
 
 func _ready() -> void:
 	add_to_group("player")
+	double_jump_enabled = GameState.double_jump_enabled
+	_double_jump_available = false
 	hp = max_hp
 	collision_layer = 2
 	collision_mask = 1 | 4
@@ -120,10 +127,21 @@ func _physics_process(delta: float) -> void:
 			_facing = signf(input_x)
 	var jump_pressed: bool = Input.is_action_just_pressed("jump") or touch_jump_queued
 	touch_jump_queued = false
-	if not is_on_floor():
+	var on_floor: bool = is_on_floor()
+	if on_floor:
+		# Landing restores the optional second jump.
+		_double_jump_available = double_jump_enabled
+	if not on_floor:
 		velocity.y += gravity * delta
-	elif jump_pressed:
-		velocity.y = jump_velocity
+	if jump_pressed:
+		if on_floor:
+			velocity.y = jump_velocity
+			_double_jump_available = double_jump_enabled
+		elif _double_jump_available:
+			# A stronger second impulse makes the higher platforms reachable
+			# even when the player double-jumps early in the arc.
+			velocity.y = double_jump_velocity
+			_double_jump_available = false
 	var dash_pressed: bool = Input.is_action_just_pressed("dash") or touch_dash_queued
 	touch_dash_queued = false
 	if weapon == "sword" and dash_pressed and _dash_cd <= 0.0:

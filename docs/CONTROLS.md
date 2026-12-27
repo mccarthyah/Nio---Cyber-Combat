@@ -6,6 +6,7 @@
 |---|---|
 | Move | A / D (platformer) · WASD / arrows (twin-stick, space) |
 | Jump | Space |
+| Double jump (optional) | Press Space again in midair; enable/disable in the main menu |
 | Punch / Sword slash / Fire | J or Left mouse button |
 | Kick / Heavy slash | K |
 | Dash / Boost | L or Shift |
@@ -22,7 +23,7 @@ enables them. Landscape orientation is recommended for the two-stick stages.
 | Touch control | Action |
 |---|---|
 | Left **MOVE** stick | Move (platformer), drive/thrust (stages 3–5) |
-| **JUMP** button | Jump (stages 1–2) |
+| **JUMP** / **JUMP x2** button | Jump; tap again in midair for double jump (stages 1–2) |
 | **PUNCH** / **SLASH** button | Light attack; hold for repeated attacks |
 | **KICK** / **HEAVY** button | Heavy attack |
 | **DASH** button | Dash (stage 2, mech, tank) |
@@ -32,6 +33,8 @@ enables them. Landscape orientation is recommended for the two-stick stages.
 
 The two sticks support simultaneous multi-touch. Release a stick to stop its
 action. Quick taps are queued so they are not lost between physics frames.
+Double jump is enabled by default and can be toggled in the main menu; the
+setting is saved with progress. Stage 2 uses only melee walkers and chasers.
 
 ## Progression
 1. **Stage 1 — Fists platformer.** Punch and kick the drones, reach the green gate.
