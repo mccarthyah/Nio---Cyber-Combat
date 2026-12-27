@@ -6,6 +6,7 @@ extends CharacterBody2D
 
 const TANK_ART := preload("res://scripts/TankArt.gd")
 const OVERHEAD_ACTOR_SCRIPT := preload("res://scripts/OverheadActor.gd")
+const PLATFORM_ACTOR_SCRIPT := preload("res://scripts/PlatformActor.gd")
 
 signal died(enemy, score_value: int)
 
@@ -64,6 +65,16 @@ func _build_visual() -> void:
 			operative.accent = Color(1.0, 0.70, 0.75)
 		operative.armed = kind == "shooter"
 		_visual = operative
+	elif not top_down and (kind == "walker" or kind == "chaser" or kind == "shooter"):
+		var platform_actor = PLATFORM_ACTOR_SCRIPT.new()
+		if kind == "shooter":
+			platform_actor.tint = Color(1.0, 0.48, 0.16)
+			platform_actor.accent = Color(1.0, 0.85, 0.42)
+		else:
+			platform_actor.tint = Color(0.82, 0.16, 0.34)
+			platform_actor.accent = Color(1.0, 0.62, 0.72)
+		platform_actor.weapon = "sword" if kind == "chaser" else "fists"
+		_visual = platform_actor
 	else:
 		_visual = Polygon2D.new()
 		match kind:
@@ -143,6 +154,10 @@ func _physics_process(delta: float) -> void:
 					_fire(target.global_position)
 			velocity.y += 900.0 * delta
 	move_and_slide()
+	if _visual and _visual.has_method("set_motion"):
+		if absf(velocity.x) > 1.0 and _visual.has_method("set_facing"):
+			_visual.call("set_facing", signf(velocity.x))
+		_visual.call("set_motion", velocity, is_on_floor())
 	_apply_contact_damage(target, false)
 
 func _space_physics(delta: float, target) -> void:

@@ -1,11 +1,11 @@
 extends "res://scripts/StageBase.gd"
-## Stage 1: platformer with punch (J) and kick (K). Defeat the drones,
+## Stage 1: platformer with punch (J) and kick (K). Defeat the guards,
 ## then reach the green goal gate on the right.
 
 const PLAYER_SCENE := preload("res://scenes/PlayerPlatformer.tscn")
 
 func _ready() -> void:
-	setup(1, "STAGE 1 - FISTS", "J = Punch   K = Kick   Space = Jump / double jump   A/D = Move. Beat the drones, reach the gate!")
+	setup(1, "STAGE 1 - FISTS", "J = Punch   K = Kick   Space = Jump / double jump   A/D = Move. Beat the guards, reach the gate!")
 	super._ready()
 	make_background(Color(0.03, 0.05, 0.12))
 	# Ground + floating platforms.

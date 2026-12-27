@@ -26,6 +26,9 @@ and jump-height regression tests also passed.
 - Stage 3 uses animated overhead human operatives with independent weapon aim.
   Enemy tanks fire heavy shells at the player and use angular twin-cannon turrets
   instead of the former locking-ring visual.
+- Stages 1–2 use the same layered operative art language in side view, with
+  animated limbs for the player and enemies. The fists heavy attack is an
+  articulated knee-and-boot kick rather than a single-line strike.
 
 ## What is set up
 - `export_presets.cfg` — preset **Web**, output `build/web/index.html`,

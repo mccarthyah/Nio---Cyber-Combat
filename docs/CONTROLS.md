@@ -64,7 +64,7 @@ change enemy counts, stage goals, or the five-stage progression. Hits also
 produce a short procedural burst and enemy flashes for clearer combat feedback.
 
 ## Progression
-1. **Stage 1 — Fists platformer.** Punch and kick the drones, reach the green gate.
+1. **Stage 1 — Fists platformer.** Punch and kick the guards, reach the green gate.
 2. **Stage 2 — Sword platformer.** Slash, heavy slash, and dash through tougher guards.
 3. **Stage 3 — Top-down operative twin-stick.** Move like an overhead runner in any direction and aim with the sticks. Destroy all hostile operatives.
 4. **Stage 4 — Top-down tank twin-stick.** Slow movement, heavy shells, high HP. Break the armour column.

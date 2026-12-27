@@ -29,7 +29,8 @@ See [docs/CONTROLS.md](docs/CONTROLS.md) and [docs/EXPORT_WEB.md](docs/EXPORT_WE
   (optional gamepad input), `StageBase`, `Background` (layered parallax
   scenery), `PlayerPlatformer` (fists/sword), `PlayerTwinStick` (operative/tank),
   `PlayerShip`, `TouchControls` (multi-touch sticks/buttons), `Enemy`,
-  `OverheadActor` (animated overhead people), `TankArt` (shared vehicle artwork),
+  `OverheadActor` (animated overhead people), `PlatformActor` (side-view operatives
+  and articulated combat poses), `TankArt` (shared vehicle artwork),
   `Bullet`, `Pickup`, `HitEffect`, `HUD`, `Main`
 - `docs/`, `tools/export_web.sh`
 
