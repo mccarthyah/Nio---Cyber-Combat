@@ -62,8 +62,9 @@ func _ready() -> void:
 	_visual.color = Color(0.15, 0.9, 1.0)
 	add_child(_visual)
 	var outline := Line2D.new()
-	outline.points = _visual.polygon
-	outline.points.append(_visual.polygon[0])
+	var outline_points := _visual.polygon
+	outline_points.append(outline_points[0])
+	outline.points = outline_points
 	outline.width = 2.0
 	outline.default_color = Color(0.04, 0.25, 0.38, 0.9)
 	_visual.add_child(outline)

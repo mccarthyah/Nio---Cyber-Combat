@@ -9,6 +9,7 @@ extends Area2D
 
 var velocity: Vector2 = Vector2.ZERO
 var _age: float = 0.0
+var _trail: Line2D
 
 func _ready() -> void:
 	add_to_group("bullets")
@@ -19,11 +20,11 @@ func _ready() -> void:
 	rect.size = Vector2(10, 4)
 	shape.shape = rect
 	add_child(shape)
-	var trail := Line2D.new()
-	trail.points = PackedVector2Array([Vector2(-24, 0), Vector2(-5, 0)])
-	trail.width = 4.0
-	trail.default_color = Color(0.65, 0.9, 1.0, 0.22)
-	add_child(trail)
+	_trail = Line2D.new()
+	_trail.points = PackedVector2Array([Vector2(-24, 0), Vector2(-5, 0)])
+	_trail.width = 4.0
+	_trail.default_color = Color(0.65, 0.9, 1.0, 0.22)
+	add_child(_trail)
 	var poly := Polygon2D.new()
 	poly.polygon = PackedVector2Array([Vector2(7, 0), Vector2(-5, -3), Vector2(-5, 3)])
 	poly.color = Color(0.2, 1.0, 1.0) if friendly else Color(1.0, 0.35, 0.35)
@@ -36,6 +37,8 @@ func launch(direction: Vector2, p_speed: float, p_damage: int, p_friendly: bool)
 	speed = p_speed
 	damage = p_damage
 	friendly = p_friendly
+	if _trail:
+		_trail.default_color = Color(0.25, 0.95, 1.0, 0.25) if friendly else Color(1.0, 0.35, 0.35, 0.25)
 	rotation = direction.angle()
 	collision_layer = 8 if friendly else 16
 	collision_mask = 4 if friendly else 2

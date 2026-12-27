@@ -59,7 +59,9 @@ func _ready() -> void:
 		_body.color = Color(0.35, 0.75, 0.35)
 	add_child(_body)
 	var outline := Line2D.new()
-	outline.points = _body.polygon
+	var outline_points := _body.polygon
+	outline_points.append(outline_points[0])
+	outline.points = outline_points
 	outline.width = 2.0
 	outline.default_color = Color(0.75, 1.0, 0.85, 0.72) if vehicle == "mech" else Color(0.9, 0.85, 0.55, 0.72)
 	_body.add_child(outline)
