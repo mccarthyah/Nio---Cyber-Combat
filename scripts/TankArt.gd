@@ -34,34 +34,45 @@ static func make_hull(tint: Color) -> Polygon2D:
 
 static func make_turret(tint: Color) -> Node2D:
 	var turret := Node2D.new()
-	var base := Polygon2D.new()
-	base.polygon = _circle_points(Vector2.ZERO, 14.0, 8)
-	base.color = tint.darkened(0.28)
-	turret.add_child(base)
-	var ring_points := _circle_points(Vector2.ZERO, 14.0, 8)
-	ring_points.append(ring_points[0])
-	var ring := Line2D.new()
-	ring.points = ring_points
-	ring.width = 2.0
-	ring.default_color = tint.lightened(0.42)
-	turret.add_child(ring)
-	var cannon := Polygon2D.new()
-	cannon.polygon = PackedVector2Array([
-		Vector2(8, -4), Vector2(43, -3), Vector2(43, 3), Vector2(8, 4)
+	# A broad angular armored housing replaces the old locking/round reticle look.
+	var housing := Polygon2D.new()
+	housing.polygon = PackedVector2Array([
+		Vector2(-16, -10), Vector2(-6, -18), Vector2(14, -18),
+		Vector2(23, -10), Vector2(23, 10), Vector2(14, 18),
+		Vector2(-6, 18), Vector2(-16, 10)
 	])
-	cannon.color = Color(0.16, 0.20, 0.23)
-	turret.add_child(cannon)
-	var stripe := Line2D.new()
-	stripe.points = PackedVector2Array([Vector2(15, 0), Vector2(39, 0)])
-	stripe.width = 2.0
-	stripe.default_color = tint.lightened(0.5)
-	turret.add_child(stripe)
-	var muzzle := Polygon2D.new()
-	muzzle.polygon = PackedVector2Array([
-		Vector2(40, -5), Vector2(46, -5), Vector2(46, 5), Vector2(40, 5)
+	housing.color = tint.darkened(0.28)
+	turret.add_child(housing)
+	var armor := Polygon2D.new()
+	armor.polygon = PackedVector2Array([
+		Vector2(-10, -10), Vector2(-3, -13), Vector2(13, -13),
+		Vector2(18, -8), Vector2(18, 8), Vector2(13, 13),
+		Vector2(-3, 13), Vector2(-10, 10)
 	])
-	muzzle.color = tint.darkened(0.45)
-	turret.add_child(muzzle)
+	armor.color = tint.lightened(0.12)
+	turret.add_child(armor)
+	var sight := Polygon2D.new()
+	sight.polygon = PackedVector2Array([
+		Vector2(-8, -5), Vector2(9, -5), Vector2(9, 5), Vector2(-8, 5)
+	])
+	sight.color = tint.lightened(0.45)
+	turret.add_child(sight)
+	# Two separate cannons make the armored tank silhouette unmistakable.
+	for side in [-1.0, 1.0]:
+		var cannon := Polygon2D.new()
+		cannon.polygon = PackedVector2Array([
+			Vector2(12, 7.0 * side - 3.5), Vector2(45, 7.0 * side - 3.0),
+			Vector2(45, 7.0 * side + 3.0), Vector2(12, 7.0 * side + 3.5)
+		])
+		cannon.color = Color(0.16, 0.20, 0.23)
+		turret.add_child(cannon)
+		var muzzle := Polygon2D.new()
+		muzzle.polygon = PackedVector2Array([
+			Vector2(43, 7.0 * side - 5), Vector2(48, 7.0 * side - 5),
+			Vector2(48, 7.0 * side + 5), Vector2(43, 7.0 * side + 5)
+		])
+		muzzle.color = tint.darkened(0.45)
+		turret.add_child(muzzle)
 	return turret
 
 static func _add_track(hull: Polygon2D, side: float) -> void:

@@ -46,7 +46,7 @@ enables them. Landscape orientation is recommended for the two-stick stages.
 | **JUMP** / **JUMP x2** button | Jump; tap again in midair for double jump (stages 1–2) |
 | **PUNCH** / **SLASH** button | Light attack; hold for repeated attacks |
 | **KICK** / **HEAVY** button | Heavy attack |
-| **DASH** button | Dash (stage 2, mech, tank) |
+| **DASH** button | Dash (stage 2, operatives, tank) |
 | Right **AIM + FIRE** stick | Aim and fire continuously (stages 3–5) |
 | **BOOST** button | Boost thrust (stage 5) |
 | HUD **II** button | Pause; overlay buttons work with touch |
@@ -66,7 +66,7 @@ produce a short procedural burst and enemy flashes for clearer combat feedback.
 ## Progression
 1. **Stage 1 — Fists platformer.** Punch and kick the drones, reach the green gate.
 2. **Stage 2 — Sword platformer.** Slash, heavy slash, and dash through tougher guards.
-3. **Stage 3 — Top-down mech twin-stick.** Move in any direction and aim with the sticks. Destroy all hostile mechs.
+3. **Stage 3 — Top-down operative twin-stick.** Move like an overhead runner in any direction and aim with the sticks. Destroy all hostile operatives.
 4. **Stage 4 — Top-down tank twin-stick.** Slow movement, heavy shells, high HP. Break the armour column.
 5. **Stage 5 — Space battle.** Thrust, aim, boost, and twin blasters. Destroy every ship and asteroid; asteroids bounce inside the arena so they remain reachable.
 

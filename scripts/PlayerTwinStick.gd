@@ -1,10 +1,11 @@
 extends CharacterBody2D
-## Stage 3 (mech) and Stage 4 (tank) share this top-down twin-stick controller.
+## Stage 3 (operative) and Stage 4 (tank) share this top-down twin-stick controller.
 ## WASD / arrows move in 2D, mouse aims, LMB (or J) fires, L / Shift dashes.
 ## TouchControls supplies an analog move stick and an aim+fire stick.
-## Set `vehicle` to "mech" or "tank" from the stage scene.
+## The internal `vehicle` value "mech" selects the overhead human operative.
 
 const TANK_ART := preload("res://scripts/TankArt.gd")
+const OVERHEAD_ACTOR_SCRIPT := preload("res://scripts/OverheadActor.gd")
 
 signal hp_changed(hp: int, max_hp: int)
 signal died
@@ -53,9 +54,11 @@ func _ready() -> void:
 	shape.shape = rect
 	add_child(shape)
 	if vehicle == "mech":
-		_body = Polygon2D.new()
-		_body.polygon = PackedVector2Array([Vector2(-20, 16), Vector2(20, 16), Vector2(16, -16), Vector2(-16, -16)])
-		_body.color = Color(0.2, 0.85, 0.55)
+		var operative = OVERHEAD_ACTOR_SCRIPT.new()
+		operative.tint = Color(0.16, 0.72, 0.62)
+		operative.accent = Color(0.72, 1.0, 0.88)
+		operative.armed = true
+		_body = operative
 	else:
 		_body = TANK_ART.make_hull(Color(0.30, 0.52, 0.34))
 	add_child(_body)
@@ -69,11 +72,9 @@ func _ready() -> void:
 	if vehicle == "tank":
 		_turret = TANK_ART.make_turret(Color(0.48, 0.68, 0.43))
 	else:
-		var mech_turret := Polygon2D.new()
-		mech_turret.polygon = PackedVector2Array([Vector2(26, -5), Vector2(4, -7), Vector2(4, 7), Vector2(26, 5)])
-		mech_turret.color = Color(0.9, 0.95, 1.0)
-		_turret = mech_turret
-	add_child(_turret)
+		_turret = _body.call("get_weapon_pivot") as Node2D
+	if vehicle == "tank":
+		add_child(_turret)
 	_bullet_scene = load("res://scenes/Bullet.tscn") as PackedScene
 	hp_changed.emit(hp, max_hp)
 
@@ -112,6 +113,8 @@ func _physics_process(delta: float) -> void:
 	_invuln = maxf(0.0, _invuln - delta)
 	var move_vec := Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("move_up", "move_down")) + touch_move + InputManager.move_vector()
 	move_vec = move_vec.limit_length(1.0)
+	if vehicle == "mech" and _body.has_method("set_move_direction"):
+		_body.call("set_move_direction", move_vec)
 	if _dash_time > 0.0:
 		_dash_time -= delta
 		velocity = move_vec.normalized() * move_speed * 2.6 if move_vec != Vector2.ZERO else velocity
@@ -136,7 +139,10 @@ func _physics_process(delta: float) -> void:
 		_body.modulate = Color(1, 1, 1, 0.5) if _invuln > 0.0 else Color.WHITE
 
 func _aim_and_fire(direction: Vector2, firing: bool) -> void:
-	_turret.rotation = direction.angle()
+	if vehicle == "mech" and _body.has_method("set_aim_direction"):
+		_body.call("set_aim_direction", direction)
+	else:
+		_turret.rotation = direction.angle()
 	if firing and _fire_cd <= 0.0:
 		_fire_cd = fire_interval
 		_fire(direction)
@@ -146,7 +152,7 @@ func _fire(dir: Vector2) -> void:
 		return
 	var b = _bullet_scene.instantiate()
 	get_parent().add_child(b)
-	var muzzle_distance: float = 46.0 if vehicle == "tank" else 30.0
+	var muzzle_distance: float = 48.0 if vehicle == "tank" else 30.0
 	b.global_position = global_position + dir * muzzle_distance
 	if b.has_method("launch"):
 		b.launch(dir, bullet_speed, bullet_damage, true)

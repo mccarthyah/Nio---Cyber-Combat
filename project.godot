@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="NIO: Cyber Combat"
-config/description="A cyber soldier progression: platformer fists -> platformer sword -> twin-stick mech -> twin-stick tank -> space battle. Built for Godot 4.8, Web export ready."
+config/description="A cyber soldier progression: platformer fists -> platformer sword -> twin-stick operatives -> twin-stick tank -> space battle. Built for Godot 4.8, Web export ready."
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"

@@ -23,6 +23,9 @@ and jump-height regression tests also passed.
 - Space enemies stay inside the arena and use proximity damage so they cannot
   pin the player; melee attacks have visible punch/kick/sword animation, and
   player and enemy tanks share detailed procedural vehicle artwork.
+- Stage 3 uses animated overhead human operatives with independent weapon aim.
+  Enemy tanks fire heavy shells at the player and use angular twin-cannon turrets
+  instead of the former locking-ring visual.
 
 ## What is set up
 - `export_presets.cfg` — preset **Web**, output `build/web/index.html`,

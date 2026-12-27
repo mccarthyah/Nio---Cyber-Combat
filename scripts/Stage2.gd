@@ -1,6 +1,6 @@
 extends "res://scripts/StageBase.gd"
 ## Stage 2: platformer with sword slash (J), heavy slash (K) and dash (L).
-## Tougher melee-only enemies than Stage 1. Reach the gate to unlock the mech.
+## Tougher melee-only enemies than Stage 1. Reach the gate to unlock the operatives.
 
 const PLAYER_SCENE := preload("res://scenes/PlayerPlatformer.tscn")
 

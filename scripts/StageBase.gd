@@ -136,7 +136,7 @@ func win_stage() -> void:
 func _next_stage_name() -> String:
 	match stage_index:
 		1: return "Stage 2 - Sword Platformer"
-		2: return "Stage 3 - Mech Twin-Stick"
+		2: return "Stage 3 - Operatives Twin-Stick"
 		3: return "Stage 4 - Tank Twin-Stick"
 		4: return "Stage 5 - Space Battle"
 	return "Victory"

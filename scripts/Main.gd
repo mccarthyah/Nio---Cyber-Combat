@@ -7,7 +7,7 @@ const BACKGROUND_SCRIPT := preload("res://scripts/Background.gd")
 const STAGES: Array = [
 	{"name": "Stage 1 - Fists Platformer", "scene": "res://scenes/Stage1.tscn", "desc": "Punch (J) and kick (K). Move, jump or double jump, and brawl."},
 	{"name": "Stage 2 - Sword Platformer", "scene": "res://scenes/Stage2.tscn", "desc": "Sword slash (J), heavy slash (K), dash (L). Melee-only guards."},
-	{"name": "Stage 3 - Mech Twin-Stick", "scene": "res://scenes/Stage3.tscn", "desc": "Top-down arena. WASD + mouse/right stick. Pilot the mech and clear hostiles."},
+	{"name": "Stage 3 - Operatives Twin-Stick", "scene": "res://scenes/Stage3.tscn", "desc": "Top-down arena. WASD + mouse/right stick. Run with your operative and clear hostiles."},
 	{"name": "Stage 4 - Tank Twin-Stick", "scene": "res://scenes/Stage4.tscn", "desc": "Top-down tank combat. Heavy hull, heavy shells, break the armour column."},
 	{"name": "Stage 5 - Space Battle", "scene": "res://scenes/Stage5.tscn", "desc": "Thrust, aim, twin blasters. Clear the fleet. Final mission."},
 ]
@@ -41,7 +41,7 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", Color(0.2, 0.95, 1.0))
 	v.add_child(title)
 	var sub := Label.new()
-	sub.text = "One cyber soldier. Five evolutions. Fists -> Sword -> Mech -> Tank -> Starship."
+	sub.text = "One cyber soldier. Five evolutions. Fists -> Sword -> Operatives -> Tank -> Starship."
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_size_override("font_size", 16)
 	sub.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))

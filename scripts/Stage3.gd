@@ -1,11 +1,11 @@
 extends "res://scripts/StageBase.gd"
-## Stage 3: top-down twin-stick shooter with a small mech. Move in any
-## direction, aim with the mouse/right stick, and clear every hostile mech.
+## Stage 3: top-down twin-stick shooter with overhead human operatives.
+## Move in any direction, aim with the mouse/right stick, and clear every hostile.
 
 const PLAYER_SCENE := preload("res://scenes/PlayerTwinStick.tscn")
 
 func _ready() -> void:
-	setup(3, "STAGE 3 - MECH", "TOP-DOWN: WASD move, mouse/right stick aim + fire, L dash. Destroy all hostile mechs!")
+	setup(3, "STAGE 3 - OPERATIVES", "TOP-DOWN: WASD move, mouse/right stick aim + fire, L dash. Destroy all hostile operatives!")
 	super._ready()
 	make_background(Color(0.03, 0.10, 0.08))
 	# Top-down arena boundaries. There is no floor or gravity in this stage.

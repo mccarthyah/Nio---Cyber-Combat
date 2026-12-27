@@ -9,7 +9,7 @@ One soldier, five evolutions:
 |---|---|---|---|
 | 1 | Fists | Platformer | Punch (J) + kick (K) |
 | 2 | Sword | Platformer | Slash (J), heavy slash (K), dash (L) |
-| 3 | Mech | Top-down twin-stick shooter | Small mech, rapid blaster |
+| 3 | Operatives | Top-down twin-stick shooter | Overhead humans, rapid blaster |
 | 4 | Tank | Top-down twin-stick shooter | Heavy tank, heavy shells |
 | 5 | Space Battle | Space shooter | Starship, twin blasters |
 
@@ -27,9 +27,10 @@ See [docs/CONTROLS.md](docs/CONTROLS.md) and [docs/EXPORT_WEB.md](docs/EXPORT_WE
   (scenes are minimal roots; levels are built in code for reliability)
 - `scripts/` — `GameState` (autoload save/progression), `InputManager`
   (optional gamepad input), `StageBase`, `Background` (layered parallax
-  scenery), `PlayerPlatformer` (fists/sword), `PlayerTwinStick` (mech/tank),
+  scenery), `PlayerPlatformer` (fists/sword), `PlayerTwinStick` (operative/tank),
   `PlayerShip`, `TouchControls` (multi-touch sticks/buttons), `Enemy`,
-  `TankArt` (shared vehicle artwork), `Bullet`, `Pickup`, `HitEffect`, `HUD`, `Main`
+  `OverheadActor` (animated overhead people), `TankArt` (shared vehicle artwork),
+  `Bullet`, `Pickup`, `HitEffect`, `HUD`, `Main`
 - `docs/`, `tools/export_web.sh`
 
 ## Google Drive

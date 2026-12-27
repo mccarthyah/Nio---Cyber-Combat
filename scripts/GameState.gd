@@ -1,6 +1,6 @@
 extends Node
 ## Autoload: progression, score and save data shared by every stage.
-## Stage order: 1 fists platformer -> 2 sword platformer -> 3 mech twin-stick
+## Stage order: 1 fists platformer -> 2 sword platformer -> 3 operative twin-stick
 ## -> 4 tank twin-stick -> 5 space battle.
 
 signal progress_changed
