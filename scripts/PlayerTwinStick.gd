@@ -4,6 +4,8 @@ extends CharacterBody2D
 ## TouchControls supplies an analog move stick and an aim+fire stick.
 ## Set `vehicle` to "mech" or "tank" from the stage scene.
 
+const TANK_ART := preload("res://scripts/TankArt.gd")
+
 signal hp_changed(hp: int, max_hp: int)
 signal died
 
@@ -20,7 +22,7 @@ var _dash_cd: float = 0.0
 var _dash_time: float = 0.0
 var _invuln: float = 0.0
 var _body: Polygon2D
-var _turret: Polygon2D
+var _turret: Node2D
 var _bullet_scene: PackedScene
 
 var touch_move := Vector2.ZERO
@@ -50,13 +52,12 @@ func _ready() -> void:
 	rect.size = Vector2(44, 36) if vehicle == "mech" else Vector2(64, 48)
 	shape.shape = rect
 	add_child(shape)
-	_body = Polygon2D.new()
 	if vehicle == "mech":
+		_body = Polygon2D.new()
 		_body.polygon = PackedVector2Array([Vector2(-20, 16), Vector2(20, 16), Vector2(16, -16), Vector2(-16, -16)])
 		_body.color = Color(0.2, 0.85, 0.55)
 	else:
-		_body.polygon = PackedVector2Array([Vector2(-32, 22), Vector2(32, 22), Vector2(32, -22), Vector2(-32, -22)])
-		_body.color = Color(0.35, 0.75, 0.35)
+		_body = TANK_ART.make_hull(Color(0.30, 0.52, 0.34))
 	add_child(_body)
 	var outline := Line2D.new()
 	var outline_points := _body.polygon
@@ -65,9 +66,13 @@ func _ready() -> void:
 	outline.width = 2.0
 	outline.default_color = Color(0.75, 1.0, 0.85, 0.72) if vehicle == "mech" else Color(0.9, 0.85, 0.55, 0.72)
 	_body.add_child(outline)
-	_turret = Polygon2D.new()
-	_turret.polygon = PackedVector2Array([Vector2(26, -5), Vector2(4, -7), Vector2(4, 7), Vector2(26, 5)])
-	_turret.color = Color(0.9, 0.95, 1.0) if vehicle == "mech" else Color(0.25, 0.25, 0.3)
+	if vehicle == "tank":
+		_turret = TANK_ART.make_turret(Color(0.48, 0.68, 0.43))
+	else:
+		var mech_turret := Polygon2D.new()
+		mech_turret.polygon = PackedVector2Array([Vector2(26, -5), Vector2(4, -7), Vector2(4, 7), Vector2(26, 5)])
+		mech_turret.color = Color(0.9, 0.95, 1.0)
+		_turret = mech_turret
 	add_child(_turret)
 	_bullet_scene = load("res://scenes/Bullet.tscn") as PackedScene
 	hp_changed.emit(hp, max_hp)
@@ -141,7 +146,8 @@ func _fire(dir: Vector2) -> void:
 		return
 	var b = _bullet_scene.instantiate()
 	get_parent().add_child(b)
-	b.global_position = global_position + dir * 30.0
+	var muzzle_distance: float = 46.0 if vehicle == "tank" else 30.0
+	b.global_position = global_position + dir * muzzle_distance
 	if b.has_method("launch"):
 		b.launch(dir, bullet_speed, bullet_damage, true)
 

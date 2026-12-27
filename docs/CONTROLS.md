@@ -30,7 +30,8 @@ and rescaled travel for smooth movement.
 | Pause | **Start** |
 
 Platform jumps include a short jump buffer and coyote time, so a tap just
-before landing or just after leaving a ledge is not lost.
+before landing or just after leaving a ledge is not lost. Punches and kicks
+have visible extensions; sword attacks pivot through a bright swing arc.
 
 ## Touch controls
 
@@ -67,7 +68,7 @@ produce a short procedural burst and enemy flashes for clearer combat feedback.
 2. **Stage 2 — Sword platformer.** Slash, heavy slash, and dash through tougher guards.
 3. **Stage 3 — Top-down mech twin-stick.** Move in any direction and aim with the sticks. Destroy all hostile mechs.
 4. **Stage 4 — Top-down tank twin-stick.** Slow movement, heavy shells, high HP. Break the armour column.
-5. **Stage 5 — Space battle.** Thrust, aim, boost, and twin blasters. Clear ships and asteroids.
+5. **Stage 5 — Space battle.** Thrust, aim, boost, and twin blasters. Destroy every ship and asteroid; asteroids bounce inside the arena so they remain reachable.
 
 Clearing a stage unlocks the next one and saves progress
 (`user://nio_cyber_combat_save.cfg`). The main menu shows best scores.

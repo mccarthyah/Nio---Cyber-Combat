@@ -20,6 +20,9 @@ and jump-height regression tests also passed.
 - Each stage and the main menu use procedural layered/parallax scenery.
 - Defeated enemies can drop repair/data pickups; hits have flashes, bursts,
   and bullet trails without changing stage order or objectives.
+- Space enemies stay inside the arena and use proximity damage so they cannot
+  pin the player; melee attacks have visible punch/kick/sword animation, and
+  player and enemy tanks share detailed procedural vehicle artwork.
 
 ## What is set up
 - `export_presets.cfg` — preset **Web**, output `build/web/index.html`,

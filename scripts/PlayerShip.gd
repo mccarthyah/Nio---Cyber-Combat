@@ -26,9 +26,12 @@ var _touch_aim_dir := Vector2.RIGHT
 
 func _ready() -> void:
 	add_to_group("player")
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	hp = max_hp
 	collision_layer = 2
-	collision_mask = 4
+	# Space combat uses proximity damage; disabling body collision prevents
+	# enemies from pinning the ship against an arena boundary.
+	collision_mask = 0
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	rect.size = Vector2(40, 28)

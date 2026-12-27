@@ -100,8 +100,10 @@ func spawn_pickup(kind: String, at: Vector2) -> void:
 	var pickup = PICKUP_SCRIPT.new()
 	pickup.kind = kind
 	pickup.position = at
-	add_child(pickup)
 	pickup.collected.connect(_on_pickup_collected)
+	# Enemy deaths can happen inside a physics collision callback. Defer the
+	# Area2D insertion until the query flush is complete.
+	call_deferred("add_child", pickup)
 
 func _on_pickup_collected(kind: String, body) -> void:
 	if _finished or not is_instance_valid(body):

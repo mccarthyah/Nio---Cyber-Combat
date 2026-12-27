@@ -29,7 +29,7 @@ See [docs/CONTROLS.md](docs/CONTROLS.md) and [docs/EXPORT_WEB.md](docs/EXPORT_WE
   (optional gamepad input), `StageBase`, `Background` (layered parallax
   scenery), `PlayerPlatformer` (fists/sword), `PlayerTwinStick` (mech/tank),
   `PlayerShip`, `TouchControls` (multi-touch sticks/buttons), `Enemy`,
-  `Bullet`, `Pickup`, `HitEffect`, `HUD`, `Main`
+  `TankArt` (shared vehicle artwork), `Bullet`, `Pickup`, `HitEffect`, `HUD`, `Main`
 - `docs/`, `tools/export_web.sh`
 
 ## Google Drive

@@ -1,8 +1,10 @@
 extends CharacterBody2D
 ## One enemy script for every stage. `kind` selects behaviour + look:
 ## walker (platformer patrol), chaser (melee chase), shooter (keeps distance
-## and fires), tank (slow, tough), ship (space, drifts toward player),
+## and fires), tank (slow, tough), ship (space, keeps range and strafes),
 ## asteroid (space, no AI, just drifts and spins).
+
+const TANK_ART := preload("res://scripts/TankArt.gd")
 
 signal died(enemy, score_value: int)
 
@@ -19,15 +21,20 @@ var _shoot_cd: float = 0.0
 var _dir: float = 1.0
 var _home_x: float = 0.0
 var _visual: Polygon2D
+var _turret_visual: Node2D
 var _bullet_scene: PackedScene
 
 func _ready() -> void:
 	add_to_group("enemies")
-	if top_down:
+	if top_down or kind == "ship" or kind == "asteroid":
 		motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	hp = max_hp
 	collision_layer = 4
-	collision_mask = 1 | 2
+	# Space enemies use proximity damage too; bullets still detect their layer.
+	if kind == "ship" or kind == "asteroid":
+		collision_mask = 1
+	else:
+		collision_mask = 1 | 2
 	_home_x = global_position.x
 	_bullet_scene = load("res://scenes/Bullet.tscn") as PackedScene
 	_build_visual()
@@ -40,7 +47,8 @@ func _ready() -> void:
 	add_child(shape)
 
 func _build_visual() -> void:
-	_visual = Polygon2D.new()
+	if kind != "tank":
+		_visual = Polygon2D.new()
 	match kind:
 		"walker", "chaser":
 			_visual.polygon = PackedVector2Array([Vector2(-14, 18), Vector2(14, 18), Vector2(10, -8), Vector2(0, -20), Vector2(-10, -8)])
@@ -49,8 +57,9 @@ func _build_visual() -> void:
 			_visual.polygon = PackedVector2Array([Vector2(-16, 14), Vector2(16, 14), Vector2(16, -14), Vector2(-16, -14)])
 			_visual.color = Color(1.0, 0.65, 0.2)
 		"tank":
-			_visual.polygon = PackedVector2Array([Vector2(-28, 20), Vector2(28, 20), Vector2(28, -20), Vector2(-28, -20)])
-			_visual.color = Color(0.65, 0.3, 1.0)
+			_visual = TANK_ART.make_hull(Color(0.48, 0.25, 0.68))
+			_turret_visual = TANK_ART.make_turret(Color(0.72, 0.38, 0.88))
+			_visual.add_child(_turret_visual)
 		"ship":
 			_visual.polygon = PackedVector2Array([Vector2(20, 0), Vector2(-14, -14), Vector2(-8, 0), Vector2(-14, 14)])
 			_visual.color = Color(1.0, 0.4, 0.2)
@@ -67,10 +76,18 @@ func _physics_process(delta: float) -> void:
 	if _visual:
 		_visual.modulate = Color(3, 3, 3) if _flash > 0.0 else Color.WHITE
 	var target = get_tree().get_first_node_in_group("player")
+	if _turret_visual and target:
+		_turret_visual.rotation = (target.global_position - global_position).angle()
 	if top_down:
 		_top_down_physics(delta, target)
 		move_and_slide()
 		_apply_contact_damage(target, true)
+		return
+	if kind == "ship" or kind == "asteroid":
+		_space_physics(delta, target)
+		move_and_slide()
+		_constrain_space_position()
+		_apply_contact_damage(target, false)
 		return
 	match kind:
 		"walker":
@@ -99,14 +116,55 @@ func _physics_process(delta: float) -> void:
 				var d2: float = signf(target.global_position.x - global_position.x)
 				velocity.x = d2 * speed
 			velocity.y += 900.0 * delta
-		"ship":
-			if target:
-				velocity = (target.global_position - global_position).normalized() * speed
-			rotation += delta * 0.6
-		"asteroid":
-			rotation += delta * 0.8
 	move_and_slide()
 	_apply_contact_damage(target, false)
+
+func _space_physics(delta: float, target) -> void:
+	if kind == "asteroid":
+		if _visual:
+			_visual.rotation += delta * 0.8
+		return
+	if target == null:
+		velocity = Vector2.ZERO
+		return
+	var offset: Vector2 = target.global_position - global_position
+	var distance := offset.length()
+	var direction := offset.normalized() if distance > 0.001 else Vector2.ZERO
+	# Keep ships at combat range instead of stacking them on the player.
+	if distance > 280.0:
+		velocity = direction * speed
+	elif distance < 170.0 and distance > 0.001:
+		velocity = -direction * speed
+	elif distance > 0.001:
+		velocity = Vector2(-direction.y, direction.x) * speed * 0.65 * _dir
+	else:
+		velocity = Vector2.ZERO
+	for other in get_tree().get_nodes_in_group("enemies"):
+		if other == self or other.kind != "ship":
+			continue
+		var separation: Vector2 = global_position - other.global_position
+		if separation.length() < 64.0 and separation.length() > 0.001:
+			velocity += separation.normalized() * speed
+	velocity = velocity.limit_length(speed * 1.4)
+	if _visual and distance > 0.001:
+		_visual.rotation = direction.angle()
+
+func _constrain_space_position() -> void:
+	if kind != "ship" and kind != "asteroid":
+		return
+	var margin: float = 30.0 if kind == "ship" else 28.0
+	var minimum := Vector2(40.0 + margin, 40.0 + margin)
+	var maximum := Vector2(1112.0 - margin, 608.0 - margin)
+	if kind == "asteroid":
+		if global_position.x < minimum.x or global_position.x > maximum.x:
+			global_position.x = clampf(global_position.x, minimum.x, maximum.x)
+			velocity.x = -velocity.x
+		if global_position.y < minimum.y or global_position.y > maximum.y:
+			global_position.y = clampf(global_position.y, minimum.y, maximum.y)
+			velocity.y = -velocity.y
+	else:
+		global_position.x = clampf(global_position.x, minimum.x, maximum.x)
+		global_position.y = clampf(global_position.y, minimum.y, maximum.y)
 
 func _top_down_physics(delta: float, target) -> void:
 	if target == null:

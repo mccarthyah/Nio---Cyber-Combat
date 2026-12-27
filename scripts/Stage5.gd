@@ -5,7 +5,7 @@ extends "res://scripts/StageBase.gd"
 const PLAYER_SCENE := preload("res://scenes/PlayerShip.tscn")
 
 func _ready() -> void:
-	setup(5, "STAGE 5 - SPACE BATTLE", "WASD thrust, mouse aim, LMB blasters. Clear the fleet!")
+	setup(5, "STAGE 5 - SPACE BATTLE", "WASD thrust, mouse aim, LMB blasters. Destroy every ship and asteroid!")
 	super._ready()
 	make_background(Color(0.01, 0.02, 0.08))
 	var player = PLAYER_SCENE.instantiate()
