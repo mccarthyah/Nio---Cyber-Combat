@@ -2,6 +2,8 @@ extends Control
 ## Main menu: stage select with unlock progression, controls help,
 ## reset progress. UI is built in code so the scene file stays tiny.
 
+const BACKGROUND_SCRIPT := preload("res://scripts/Background.gd")
+
 const STAGES: Array = [
 	{"name": "Stage 1 - Fists Platformer", "scene": "res://scenes/Stage1.tscn", "desc": "Punch (J) and kick (K). Move, jump or double jump, and brawl."},
 	{"name": "Stage 2 - Sword Platformer", "scene": "res://scenes/Stage2.tscn", "desc": "Sword slash (J), heavy slash (K), dash (L). Melee-only guards."},
@@ -16,8 +18,13 @@ var _double_jump_toggle: CheckButton
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	var backdrop = BACKGROUND_SCRIPT.new()
+	backdrop.stage_index = 5
+	backdrop.base_color = Color(0.01, 0.02, 0.08)
+	add_child(backdrop)
 	var bg := ColorRect.new()
-	bg.color = Color(0.02, 0.03, 0.08)
+	bg.color = Color(0.02, 0.03, 0.08, 0.72)
+	bg.z_index = -50
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var center := CenterContainer.new()
@@ -54,7 +61,7 @@ func _ready() -> void:
 	_list.add_theme_constant_override("separation", 8)
 	v.add_child(_list)
 	var help := Label.new()
-	help.text = "Keyboard: A/D or arrows move | Space jump, press again for double jump | J punch/slash/fire | K kick/heavy | L dash | Mouse aim | P pause\nTouch: left stick moves; tap JUMP again for double jump. Stages 3-5 use a right aim+fire stick."
+	help.text = "Keyboard: A/D or arrows move | Space jump, press again for double jump | J punch/slash/fire | K kick/heavy | L dash | Mouse aim | P pause\nGamepad: left stick move | A jump | X/Y attacks | right stick aim + fire | bumpers dash/boost | Start pause\nTouch: left stick moves; tap JUMP again for double jump. Stages 3-5 use a right aim+fire stick. Collect repair/data drops."
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.add_theme_font_size_override("font_size", 14)

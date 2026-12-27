@@ -3,6 +3,8 @@
 *.translation
 # Web export output (regenerate with tools/export_web.sh)
 build/
+# Local Google Drive downloads / uploads are not source artifacts.
+google_drive/
 # OS / editor
 .DS_Store
 Thumbs.db

@@ -38,6 +38,14 @@ func _ready() -> void:
 	_visual.polygon = PackedVector2Array([Vector2(24, 0), Vector2(-16, -16), Vector2(-10, 0), Vector2(-16, 16)])
 	_visual.color = Color(0.3, 0.8, 1.0)
 	add_child(_visual)
+	var engine := Polygon2D.new()
+	engine.polygon = PackedVector2Array([Vector2(-14, -6), Vector2(-32, 0), Vector2(-14, 6)])
+	engine.color = Color(0.25, 0.9, 1.0, 0.72)
+	_visual.add_child(engine)
+	var cockpit := Polygon2D.new()
+	cockpit.polygon = PackedVector2Array([Vector2(8, -5), Vector2(17, 0), Vector2(8, 5)])
+	cockpit.color = Color(0.85, 1.0, 1.0, 0.8)
+	_visual.add_child(cockpit)
 	_bullet_scene = load("res://scenes/Bullet.tscn") as PackedScene
 	hp_changed.emit(hp, max_hp)
 
@@ -74,18 +82,21 @@ func clear_touch_input() -> void:
 func _physics_process(delta: float) -> void:
 	_fire_cd = maxf(0.0, _fire_cd - delta)
 	_invuln = maxf(0.0, _invuln - delta)
-	var input_vec := Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("move_up", "move_down")) + touch_move
+	var input_vec := Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("move_up", "move_down")) + touch_move + InputManager.move_vector()
 	input_vec = input_vec.limit_length(1.0)
-	var boosting: bool = Input.is_action_pressed("dash") or touch_boost
+	var boosting: bool = Input.is_action_pressed("dash") or touch_boost or InputManager.boost_pressed()
 	if input_vec != Vector2.ZERO:
 		velocity += input_vec.normalized() * thrust * (1.7 if boosting else 1.0) * delta
 	velocity = velocity.limit_length(max_speed * (1.35 if boosting else 1.0))
+	var gamepad_aim := InputManager.aim_vector()
 	if touch_aim_active:
 		_aim_and_fire(_touch_aim_dir, touch_fire)
+	elif gamepad_aim.length() > 0.01:
+		_aim_and_fire(gamepad_aim.normalized(), InputManager.fire_pressed())
 	elif not touch_mouse_suppressed:
 		var mouse_aim: Vector2 = get_global_mouse_position() - global_position
 		if mouse_aim.length() > 4.0:
-			_aim_and_fire(mouse_aim.normalized(), Input.is_action_pressed("shoot"))
+			_aim_and_fire(mouse_aim.normalized(), Input.is_action_pressed("shoot") or InputManager.fire_pressed())
 	move_and_slide()
 	global_position.x = clampf(global_position.x, 40.0, 1112.0)
 	global_position.y = clampf(global_position.y, 40.0, 608.0)
@@ -113,6 +124,8 @@ func take_damage(amount: int, _from_dir: Vector2 = Vector2.ZERO) -> void:
 		return
 	hp -= amount
 	_invuln = 0.4
+	if get_parent() and get_parent().has_method("spawn_hit_effect"):
+		get_parent().spawn_hit_effect(global_position, Color(1.0, 0.3, 0.4), 1.0)
 	hp_changed.emit(hp, max_hp)
 	if hp <= 0:
 		died.emit()

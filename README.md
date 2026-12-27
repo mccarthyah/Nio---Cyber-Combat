@@ -25,10 +25,11 @@ See [docs/CONTROLS.md](docs/CONTROLS.md) and [docs/EXPORT_WEB.md](docs/EXPORT_WE
 - `project.godot`, `export_presets.cfg` (Web preset → `build/web/index.html`)
 - `scenes/` — Main menu, Stage1–5, Player/Enemy/Bullet/HUD scenes
   (scenes are minimal roots; levels are built in code for reliability)
-- `scripts/` — `GameState` (autoload save/progression), `StageBase`,
-  `PlayerPlatformer` (fists/sword), `PlayerTwinStick` (mech/tank),
+- `scripts/` — `GameState` (autoload save/progression), `InputManager`
+  (optional gamepad input), `StageBase`, `Background` (layered parallax
+  scenery), `PlayerPlatformer` (fists/sword), `PlayerTwinStick` (mech/tank),
   `PlayerShip`, `TouchControls` (multi-touch sticks/buttons), `Enemy`,
-  `Bullet`, `HUD`, `Main`
+  `Bullet`, `Pickup`, `HitEffect`, `HUD`, `Main`
 - `docs/`, `tools/export_web.sh`
 
 ## Google Drive

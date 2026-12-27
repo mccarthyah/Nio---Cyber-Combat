@@ -8,8 +8,18 @@ using the Drive binary `Godot_v4.8-stable_linux.x86_64.zip` and the
 `NIO-Cyber-Combat-Godot48-WebBuild.zip` is in the Drive folder
 *NIO Cyber Combat - Godot 4.8 Web*.
 
-All 6 scenes (Main + Stage1–5) were also run headless for 90 frames each
-with zero script errors before exporting.
+All 6 scenes (Main + Stage1–5) were run headless with zero script errors
+before exporting. Touch, multi-touch gameplay, optional double jump,
+melee-only Stage 2 enemies, top-down arena behavior, pickups, hit effects,
+and jump-height regression tests also passed.
+
+## Polish pass
+- Optional gamepad support with analog movement/aim, face buttons, bumpers,
+  triggers, D-pad, and Start; keyboard/mouse/touch remain available.
+- Platform jump buffering and coyote time make taps more forgiving.
+- Each stage and the main menu use procedural layered/parallax scenery.
+- Defeated enemies can drop repair/data pickups; hits have flashes, bursts,
+  and bullet trails without changing stage order or objectives.
 
 ## What is set up
 - `export_presets.cfg` — preset **Web**, output `build/web/index.html`,

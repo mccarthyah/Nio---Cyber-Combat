@@ -15,6 +15,8 @@ signal died
 @export var jump_velocity: float = -580.0
 @export var double_jump_velocity: float = -680.0
 @export var gravity: float = 1400.0
+const COYOTE_TIME: float = 0.10
+const JUMP_BUFFER_TIME: float = 0.12
 
 var hp: int = 6
 var _invuln: float = 0.0
@@ -23,6 +25,8 @@ var _dash_cd: float = 0.0
 var _dash_time: float = 0.0
 var _facing: float = 1.0
 var _double_jump_available: bool = false
+var _coyote_time: float = 0.0
+var _jump_buffer: float = 0.0
 var double_jump_enabled: bool = true
 var _visual: Polygon2D
 var _sword_visual: Polygon2D
@@ -57,6 +61,16 @@ func _ready() -> void:
 		Vector2(6, -26), Vector2(-6, -26), Vector2(-14, -10), Vector2(-9, 6)])
 	_visual.color = Color(0.15, 0.9, 1.0)
 	add_child(_visual)
+	var outline := Line2D.new()
+	outline.points = _visual.polygon
+	outline.points.append(_visual.polygon[0])
+	outline.width = 2.0
+	outline.default_color = Color(0.04, 0.25, 0.38, 0.9)
+	_visual.add_child(outline)
+	var visor := Polygon2D.new()
+	visor.polygon = PackedVector2Array([Vector2(2, -18), Vector2(10, -14), Vector2(8, -7), Vector2(1, -10)])
+	visor.color = Color(0.85, 1.0, 1.0, 0.82)
+	_visual.add_child(visor)
 	# Fist / sword hitbox in front of the soldier.
 	_hitbox = Area2D.new()
 	_hitbox.collision_layer = 0
@@ -115,9 +129,11 @@ func _physics_process(delta: float) -> void:
 	_invuln = maxf(0.0, _invuln - delta)
 	_attack_cd = maxf(0.0, _attack_cd - delta)
 	_dash_cd = maxf(0.0, _dash_cd - delta)
+	_coyote_time = maxf(0.0, _coyote_time - delta)
+	_jump_buffer = maxf(0.0, _jump_buffer - delta)
 	if _visual:
 		_visual.modulate = Color(1, 1, 1, 0.45) if _invuln > 0.0 else Color.WHITE
-	var input_x: float = clampf(Input.get_axis("move_left", "move_right") + touch_move.x, -1.0, 1.0)
+	var input_x: float = clampf(Input.get_axis("move_left", "move_right") + touch_move.x + InputManager.move_vector().x, -1.0, 1.0)
 	if _dash_time > 0.0:
 		_dash_time -= delta
 		velocity.x = _facing * 620.0
@@ -126,29 +142,37 @@ func _physics_process(delta: float) -> void:
 		if input_x != 0.0:
 			_facing = signf(input_x)
 	var jump_pressed: bool = Input.is_action_just_pressed("jump") or touch_jump_queued
+	if jump_pressed:
+		_jump_buffer = JUMP_BUFFER_TIME
 	touch_jump_queued = false
 	var on_floor: bool = is_on_floor()
 	if on_floor:
+		_coyote_time = COYOTE_TIME
 		# Landing restores the optional second jump.
 		_double_jump_available = double_jump_enabled
 	if not on_floor:
 		velocity.y += gravity * delta
-	if jump_pressed:
-		if on_floor:
+	# Buffer a tap for a few frames and allow a short coyote window after
+	# leaving a ledge. This makes keyboard, gamepad, and touch jumps feel same.
+	if _jump_buffer > 0.0:
+		if on_floor or _coyote_time > 0.0:
 			velocity.y = jump_velocity
+			_jump_buffer = 0.0
+			_coyote_time = 0.0
 			_double_jump_available = double_jump_enabled
 		elif _double_jump_available:
 			# A stronger second impulse makes the higher platforms reachable
 			# even when the player double-jumps early in the arc.
 			velocity.y = double_jump_velocity
+			_jump_buffer = 0.0
 			_double_jump_available = false
 	var dash_pressed: bool = Input.is_action_just_pressed("dash") or touch_dash_queued
 	touch_dash_queued = false
 	if weapon == "sword" and dash_pressed and _dash_cd <= 0.0:
 		_dash_time = 0.16
 		_dash_cd = 0.7
-	var punch_pressed: bool = Input.is_action_just_pressed("punch") or touch_punch_queued or touch_punch_held
-	var kick_pressed: bool = Input.is_action_just_pressed("kick") or touch_kick_queued or touch_kick_held
+	var punch_pressed: bool = Input.is_action_pressed("punch") or touch_punch_queued or touch_punch_held
+	var kick_pressed: bool = Input.is_action_pressed("kick") or touch_kick_queued or touch_kick_held
 	touch_punch_queued = false
 	touch_kick_queued = false
 	if punch_pressed and _attack_cd <= 0.0:
@@ -176,6 +200,8 @@ func take_damage(amount: int, from_dir: Vector2 = Vector2.ZERO) -> void:
 		return
 	hp -= amount
 	_invuln = 0.8
+	if get_parent() and get_parent().has_method("spawn_hit_effect"):
+		get_parent().spawn_hit_effect(global_position, Color(1.0, 0.25, 0.4), 1.0)
 	velocity.x += from_dir.x * 180.0
 	velocity.y = -180.0
 	hp_changed.emit(hp, max_hp)

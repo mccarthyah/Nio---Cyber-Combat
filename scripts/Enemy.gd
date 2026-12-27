@@ -154,8 +154,12 @@ func _fire(at: Vector2) -> void:
 		b.launch((at - global_position).normalized(), 300.0, 1, false)
 
 func take_damage(amount: int, _from_dir: Vector2 = Vector2.ZERO) -> void:
+	if hp <= 0:
+		return
 	hp -= amount
 	_flash = 0.12
+	if get_parent() and get_parent().has_method("spawn_hit_effect"):
+		get_parent().spawn_hit_effect(global_position, Color(1.0, 0.55, 0.35), 0.8)
 	if hp <= 0:
 		died.emit(self, score_value)
 		queue_free()

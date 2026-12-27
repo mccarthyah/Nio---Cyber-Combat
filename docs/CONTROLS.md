@@ -13,6 +13,25 @@
 | Aim | Mouse (twin-stick and space stages) |
 | Pause | P or Esc, or the HUD **II** button |
 
+## Gamepad
+
+Gamepad support is optional and works alongside keyboard, mouse, and touch.
+The first connected controller is used; analog sticks have a radial deadzone
+and rescaled travel for smooth movement.
+
+| Action | Gamepad control |
+|---|---|
+| Move / drive / thrust | Left stick or D-pad |
+| Jump / double jump | **A** (press again in midair) |
+| Punch / Sword slash | **X** (hold to repeat) |
+| Kick / Heavy slash | **Y** (hold to repeat) |
+| Dash / Boost | **Left bumper** (LB) |
+| Aim + fire (stages 3–5) | Right stick; **right bumper (RB)** or right trigger fires |
+| Pause | **Start** |
+
+Platform jumps include a short jump buffer and coyote time, so a tap just
+before landing or just after leaving a ledge is not lost.
+
 ## Touch controls
 
 Touch controls are available in every stage. On the Web build they are shown
@@ -36,11 +55,18 @@ action. Quick taps are queued so they are not lost between physics frames.
 Double jump is enabled by default and can be toggled in the main menu; the
 setting is saved with progress. Stage 2 uses only melee walkers and chasers.
 
+## Pickups and feedback
+
+Defeated enemies can leave a green **repair** pickup (restores 2 HP) or a gold
+**data** pickup (awards 150 points). Pickups are optional rewards; they do not
+change enemy counts, stage goals, or the five-stage progression. Hits also
+produce a short procedural burst and enemy flashes for clearer combat feedback.
+
 ## Progression
 1. **Stage 1 — Fists platformer.** Punch and kick the drones, reach the green gate.
 2. **Stage 2 — Sword platformer.** Slash, heavy slash, and dash through tougher guards.
 3. **Stage 3 — Top-down mech twin-stick.** Move in any direction and aim with the sticks. Destroy all hostile mechs.
-4. **Stage 4 — Top-down tank twin-stick.** Slow, heavy shells, high HP. Break the armour column.
+4. **Stage 4 — Top-down tank twin-stick.** Slow movement, heavy shells, high HP. Break the armour column.
 5. **Stage 5 — Space battle.** Thrust, aim, boost, and twin blasters. Clear ships and asteroids.
 
 Clearing a stage unlocks the next one and saves progress

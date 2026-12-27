@@ -58,6 +58,11 @@ func _ready() -> void:
 		_body.polygon = PackedVector2Array([Vector2(-32, 22), Vector2(32, 22), Vector2(32, -22), Vector2(-32, -22)])
 		_body.color = Color(0.35, 0.75, 0.35)
 	add_child(_body)
+	var outline := Line2D.new()
+	outline.points = _body.polygon
+	outline.width = 2.0
+	outline.default_color = Color(0.75, 1.0, 0.85, 0.72) if vehicle == "mech" else Color(0.9, 0.85, 0.55, 0.72)
+	_body.add_child(outline)
 	_turret = Polygon2D.new()
 	_turret.polygon = PackedVector2Array([Vector2(26, -5), Vector2(4, -7), Vector2(4, 7), Vector2(26, 5)])
 	_turret.color = Color(0.9, 0.95, 1.0) if vehicle == "mech" else Color(0.25, 0.25, 0.3)
@@ -98,7 +103,7 @@ func _physics_process(delta: float) -> void:
 	_fire_cd = maxf(0.0, _fire_cd - delta)
 	_dash_cd = maxf(0.0, _dash_cd - delta)
 	_invuln = maxf(0.0, _invuln - delta)
-	var move_vec := Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("move_up", "move_down")) + touch_move
+	var move_vec := Vector2(Input.get_axis("move_left", "move_right"), Input.get_axis("move_up", "move_down")) + touch_move + InputManager.move_vector()
 	move_vec = move_vec.limit_length(1.0)
 	if _dash_time > 0.0:
 		_dash_time -= delta
@@ -110,12 +115,15 @@ func _physics_process(delta: float) -> void:
 	if dash_pressed and _dash_cd <= 0.0 and move_vec != Vector2.ZERO:
 		_dash_time = 0.15
 		_dash_cd = 0.8
+	var gamepad_aim := InputManager.aim_vector()
 	if touch_aim_active:
 		_aim_and_fire(_touch_aim_dir, touch_fire)
+	elif gamepad_aim.length() > 0.01:
+		_aim_and_fire(gamepad_aim.normalized(), InputManager.fire_pressed())
 	elif not touch_mouse_suppressed:
 		var mouse_aim: Vector2 = get_global_mouse_position() - global_position
 		if mouse_aim.length() > 4.0:
-			_aim_and_fire(mouse_aim.normalized(), Input.is_action_pressed("shoot"))
+			_aim_and_fire(mouse_aim.normalized(), Input.is_action_pressed("shoot") or InputManager.fire_pressed())
 	move_and_slide()
 	if _body:
 		_body.modulate = Color(1, 1, 1, 0.5) if _invuln > 0.0 else Color.WHITE
@@ -140,6 +148,8 @@ func take_damage(amount: int, _from_dir: Vector2 = Vector2.ZERO) -> void:
 		return
 	hp -= amount
 	_invuln = 0.35
+	if get_parent() and get_parent().has_method("spawn_hit_effect"):
+		get_parent().spawn_hit_effect(global_position, Color(1.0, 0.3, 0.4), 1.0)
 	hp_changed.emit(hp, max_hp)
 	if hp <= 0:
 		died.emit()
