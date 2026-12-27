@@ -56,6 +56,9 @@ func spawn_enemy(kind: String, pos: Vector2, hp: int = 3, spd: float = 90.0):
 	e.kind = kind
 	e.max_hp = hp
 	e.speed = spd
+	# Stages 3 and 4 are top-down arenas; platformer and space stages keep
+	# their existing gravity/space behaviour.
+	e.top_down = stage_index == 3 or stage_index == 4
 	add_child(e)
 	e.global_position = pos
 	enemies_remaining += 1

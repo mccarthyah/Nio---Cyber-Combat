@@ -11,6 +11,7 @@ signal died(enemy, score_value: int)
 @export var speed: float = 90.0
 @export var score_value: int = 100
 @export var contact_damage: int = 1
+@export var top_down: bool = false
 
 var hp: int = 3
 var _flash: float = 0.0
@@ -22,6 +23,8 @@ var _bullet_scene: PackedScene
 
 func _ready() -> void:
 	add_to_group("enemies")
+	if top_down:
+		motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	hp = max_hp
 	collision_layer = 4
 	collision_mask = 1 | 2
@@ -64,6 +67,11 @@ func _physics_process(delta: float) -> void:
 	if _visual:
 		_visual.modulate = Color(3, 3, 3) if _flash > 0.0 else Color.WHITE
 	var target = get_tree().get_first_node_in_group("player")
+	if top_down:
+		_top_down_physics(delta, target)
+		move_and_slide()
+		_apply_contact_damage(target, true)
+		return
 	match kind:
 		"walker":
 			velocity.x = _dir * speed
@@ -98,9 +106,43 @@ func _physics_process(delta: float) -> void:
 		"asteroid":
 			rotation += delta * 0.8
 	move_and_slide()
+	_apply_contact_damage(target, false)
+
+func _top_down_physics(delta: float, target) -> void:
+	if target == null:
+		velocity = Vector2.ZERO
+		return
+	var to_target: Vector2 = target.global_position - global_position
+	var distance: float = to_target.length()
+	var direction: Vector2 = to_target.normalized() if distance > 0.001 else Vector2.ZERO
+	match kind:
+		"chaser", "tank":
+			# Full 2D pursuit; no gravity or platformer floor logic.
+			velocity = direction * speed
+		"shooter":
+			# Maintain a combat range in any direction and fire in 2D.
+			if distance > 260.0:
+				velocity = direction * speed
+			elif distance < 160.0 and distance > 0.001:
+				velocity = -direction * speed
+			else:
+				velocity = Vector2.ZERO
+			_shoot_cd -= delta
+			if _shoot_cd <= 0.0 and distance < 520.0 and distance > 1.0:
+				_shoot_cd = 1.6
+				_fire(target.global_position)
+		"walker":
+			velocity = Vector2(_dir * speed, 0.0)
+		_:
+			velocity = Vector2.ZERO
+
+func _apply_contact_damage(target, is_top_down: bool) -> void:
 	if target and global_position.distance_to(target.global_position) < 44.0:
 		if target.has_method("take_damage"):
-			target.take_damage(contact_damage, Vector2.RIGHT * signf(target.global_position.x - global_position.x))
+			var direction := Vector2.RIGHT * signf(target.global_position.x - global_position.x)
+			if is_top_down:
+				direction = (target.global_position - global_position).normalized()
+			target.take_damage(contact_damage, direction)
 
 func _fire(at: Vector2) -> void:
 	if _bullet_scene == null:

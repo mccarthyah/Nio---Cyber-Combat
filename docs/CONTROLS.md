@@ -39,8 +39,8 @@ setting is saved with progress. Stage 2 uses only melee walkers and chasers.
 ## Progression
 1. **Stage 1 — Fists platformer.** Punch and kick the drones, reach the green gate.
 2. **Stage 2 — Sword platformer.** Slash, heavy slash, and dash through tougher guards.
-3. **Stage 3 — Mech twin-stick.** Move and aim with the sticks. Destroy all hostile mechs.
-4. **Stage 4 — Tank twin-stick.** Slow, heavy shells, high HP. Break the armour column.
+3. **Stage 3 — Top-down mech twin-stick.** Move in any direction and aim with the sticks. Destroy all hostile mechs.
+4. **Stage 4 — Top-down tank twin-stick.** Slow, heavy shells, high HP. Break the armour column.
 5. **Stage 5 — Space battle.** Thrust, aim, boost, and twin blasters. Clear ships and asteroids.
 
 Clearing a stage unlocks the next one and saves progress

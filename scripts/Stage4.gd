@@ -1,20 +1,22 @@
 extends "res://scripts/StageBase.gd"
-## Stage 4: twin-stick shooter with a tank. Slower hull, heavy shells,
-## much more HP. Destroy the enemy armour column.
+## Stage 4: top-down twin-stick shooter with a tank. Slower hull, heavy
+## shells, much more HP. Destroy the enemy armour column in the arena.
 
 const PLAYER_SCENE := preload("res://scenes/PlayerTwinStick.tscn")
 
 func _ready() -> void:
-	setup(4, "STAGE 4 - TANK", "WASD drive, mouse turret, LMB heavy shell. Destroy the armour column!")
+	setup(4, "STAGE 4 - TANK", "TOP-DOWN: WASD drive, mouse/right stick turret + fire, L dash. Destroy the armour column!")
 	super._ready()
 	make_background(Color(0.10, 0.08, 0.03))
+	# Top-down arena boundaries; no platforms or gravity.
 	make_platform(Vector2(576, 20), Vector2(1200, 40))
 	make_platform(Vector2(576, 628), Vector2(1200, 40))
 	make_platform(Vector2(20, 324), Vector2(40, 648))
 	make_platform(Vector2(1132, 324), Vector2(40, 648))
-	make_platform(Vector2(300, 200), Vector2(200, 36))
-	make_platform(Vector2(850, 450), Vector2(200, 36))
-	make_platform(Vector2(576, 200), Vector2(36, 140))
+	# Square cover pillars for top-down combat.
+	make_platform(Vector2(300, 280), Vector2(72, 72))
+	make_platform(Vector2(850, 450), Vector2(72, 72))
+	make_platform(Vector2(576, 260), Vector2(72, 72))
 	var player = PLAYER_SCENE.instantiate()
 	player.vehicle = "tank"
 	add_child(player)

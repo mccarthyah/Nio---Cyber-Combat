@@ -1,6 +1,6 @@
 extends CharacterBody2D
-## Stage 3 (mech) and Stage 4 (tank) share this twin-stick controller.
-## WASD / arrows move, mouse aims, LMB (or J) fires, L / Shift dashes.
+## Stage 3 (mech) and Stage 4 (tank) share this top-down twin-stick controller.
+## WASD / arrows move in 2D, mouse aims, LMB (or J) fires, L / Shift dashes.
 ## TouchControls supplies an analog move stick and an aim+fire stick.
 ## Set `vehicle` to "mech" or "tank" from the stage scene.
 
@@ -33,6 +33,8 @@ var _touch_aim_dir := Vector2.RIGHT
 
 func _ready() -> void:
 	add_to_group("player")
+	# Top-down movement uses floating physics, never grounded platform logic.
+	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	hp = max_hp
 	if vehicle == "tank":
 		max_hp = 18

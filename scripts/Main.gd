@@ -5,8 +5,8 @@ extends Control
 const STAGES: Array = [
 	{"name": "Stage 1 - Fists Platformer", "scene": "res://scenes/Stage1.tscn", "desc": "Punch (J) and kick (K). Move, jump or double jump, and brawl."},
 	{"name": "Stage 2 - Sword Platformer", "scene": "res://scenes/Stage2.tscn", "desc": "Sword slash (J), heavy slash (K), dash (L). Melee-only guards."},
-	{"name": "Stage 3 - Mech Twin-Stick", "scene": "res://scenes/Stage3.tscn", "desc": "WASD + mouse. Pilot the small mech, clear the arena."},
-	{"name": "Stage 4 - Tank Twin-Stick", "scene": "res://scenes/Stage4.tscn", "desc": "Heavy hull, heavy shells. Break the armour column."},
+	{"name": "Stage 3 - Mech Twin-Stick", "scene": "res://scenes/Stage3.tscn", "desc": "Top-down arena. WASD + mouse/right stick. Pilot the mech and clear hostiles."},
+	{"name": "Stage 4 - Tank Twin-Stick", "scene": "res://scenes/Stage4.tscn", "desc": "Top-down tank combat. Heavy hull, heavy shells, break the armour column."},
 	{"name": "Stage 5 - Space Battle", "scene": "res://scenes/Stage5.tscn", "desc": "Thrust, aim, twin blasters. Clear the fleet. Final mission."},
 ]
 

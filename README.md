@@ -9,8 +9,8 @@ One soldier, five evolutions:
 |---|---|---|---|
 | 1 | Fists | Platformer | Punch (J) + kick (K) |
 | 2 | Sword | Platformer | Slash (J), heavy slash (K), dash (L) |
-| 3 | Mech | Twin-stick shooter | Small mech, rapid blaster |
-| 4 | Tank | Twin-stick shooter | Heavy tank, heavy shells |
+| 3 | Mech | Top-down twin-stick shooter | Small mech, rapid blaster |
+| 4 | Tank | Top-down twin-stick shooter | Heavy tank, heavy shells |
 | 5 | Space Battle | Space shooter | Starship, twin blasters |
 
 Clearing a stage unlocks the next. Progress + best scores save locally.
